@@ -1,5 +1,6 @@
 /*******************************************************************************
  * Copyright (C) 2015-2021 Commissariat a l'energie atomique et aux energies alternatives (CEA)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -27,7 +28,9 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -122,6 +125,13 @@ struct PDI_NO_EXPORT Expression::Impl {
 	 * \return number of copied bytes to buffer
 	 */
 	virtual size_t copy_value(Context& ctx, void* buffer, Datatype_sptr type) const = 0;
+
+	/** Accesses the characters of a referenced char array, as a C string
+	 *
+	 * \param ref the reference to access
+	 * \return the characters of the array up to its first NUL, or to its end if it holds none, or nothing if ref is not a char array
+	 */
+	static std::optional<std::string_view> char_array_content(const Ref_r& ref);
 
 	/** Parse a double value as Impl
 	 *

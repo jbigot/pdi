@@ -26,7 +26,10 @@
 
 #include "config.h"
 
+#include <cstring>
 #include <memory>
+#include <optional>
+#include <string_view>
 #include <type_traits>
 
 #include "pdi/array_datatype.h"
@@ -45,137 +48,67 @@ namespace PDI {
 using std::dynamic_pointer_cast;
 using std::is_integral_v;
 using std::make_shared;
+using std::make_unique_for_overwrite;
+using std::optional;
 using std::remove_cv_t;
+using std::string_view;
 using std::unique_ptr;
+
+namespace {
+
+template <class Valtype>
+Ref wrap(Valtype val)
+{
+	return Ref(new Valtype(val), [](void* p) { delete reinterpret_cast<Valtype*>(p); }, Scalar_datatype::type_for_v<Valtype>, true, false);
+}
+
+/** Builds a NUL-terminated char array holding the concatenation of two strings
+ */
+Ref concat(string_view first, string_view second)
+{
+	size_t const size = first.size() + second.size();
+	Datatype_sptr const type = Array_datatype::make(Scalar_datatype::make(Scalar_kind::UNSIGNED, sizeof(char)), size + 1);
+	unique_ptr<char[]> data = make_unique_for_overwrite<char[]>(size + 1);
+	first.copy(data.get(), first.size());
+	second.copy(data.get() + first.size(), second.size());
+	data[size] = '\0';
+	return Ref(data.release(), [](void* p) { delete[] static_cast<char*>(p); }, type, true, false);
+}
+
+} // namespace
 
 template <class O1, class O2>
 Ref Expression::Impl::Operation::eval(O1 const computed_value, Operator const op, O2 const operand_value)
 {
 	switch (op) {
-	case PLUS: {
-		auto val = computed_value + operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case MINUS: {
-		auto val = computed_value - operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case MULT: {
-		auto val = computed_value * operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case DIV: {
-		auto val = computed_value / operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case MOD: {
+	case PLUS:
+		return wrap(computed_value + operand_value);
+	case MINUS:
+		return wrap(computed_value - operand_value);
+	case MULT:
+		return wrap(computed_value * operand_value);
+	case DIV:
+		return wrap(computed_value / operand_value);
+	case MOD:
 		if constexpr (is_integral_v<O1> && is_integral_v<O2>) {
-			auto val = computed_value % operand_value;
-			return Ref(
-				new decltype(val)(val),
-				[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-				Scalar_datatype::type_for_v<decltype(val)>,
-				true,
-				false
-			);
+			return wrap(computed_value % operand_value);
 		} else {
 			throw Type_error("Invalid operands to modulo operation");
 		}
-	} break;
-	case EQUAL: {
-		auto val = computed_value == operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case AND: {
-		auto val = computed_value && operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case OR: {
-		auto val = computed_value || operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case GT: {
-		auto val = computed_value > operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case LT: {
-		auto val = computed_value < operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case GET: {
-		auto val = computed_value >= operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
-	case LET: {
-		auto val = computed_value <= operand_value;
-		return Ref(
-			new decltype(val)(val),
-			[](void* p) { delete reinterpret_cast<decltype(val)*>(p); },
-			Scalar_datatype::type_for_v<decltype(val)>,
-			true,
-			false
-		);
-	} break;
+	case EQUAL:
+		return wrap(computed_value == operand_value);
+	case AND:
+		return wrap(computed_value && operand_value);
+	case OR:
+		return wrap(computed_value || operand_value);
+	case GT:
+		return wrap(computed_value > operand_value);
+	case LT:
+		return wrap(computed_value < operand_value);
+	case GET:
+		return wrap(computed_value >= operand_value);
+	case LET:
+		return wrap(computed_value <= operand_value);
 	}
 	throw Type_error("Unexpected type");
 }
@@ -275,11 +208,19 @@ Ref Expression::Impl::Operation::to_ref(Context& ctx) const
 {
 	Ref_r computed_ref = m_first_operand.to_ref(ctx);
 	for (auto&& op: m_operands) {
+		Ref_r const operand_ref = op.second.to_ref(ctx);
+		if (op.first == PLUS) {
+			optional<string_view> const computed_chars = char_array_content(computed_ref);
+			optional<string_view> const operand_chars = char_array_content(operand_ref);
+			if (computed_chars && operand_chars) {
+				computed_ref = concat(*computed_chars, *operand_chars);
+				continue;
+			}
+		}
 		auto computed_type = dynamic_pointer_cast<Scalar_datatype const>(computed_ref.type());
 		if (!computed_type) {
 			throw Type_error("Cannot apply operation on non-scalar value");
 		}
-		Ref_r const operand_ref = op.second.to_ref(ctx);
 		switch (computed_type->kind()) {
 		case Scalar_kind::FLOAT: {
 			switch (computed_type->datasize()) {
@@ -347,6 +288,22 @@ size_t from_long_cpy(void* buffer, long value_long)
 size_t Expression::Impl::Operation::copy_value(Context& ctx, void* buffer, Datatype_sptr type) const
 {
 	Ref_r value = to_ref(ctx);
+	if (optional<string_view> const chars = char_array_content(value)) {
+		if (auto&& array_type = dynamic_pointer_cast<const Array_datatype>(type)) {
+			if (auto&& char_type = dynamic_pointer_cast<const Scalar_datatype>(array_type->subtype());
+			    char_type && char_type->datasize() == sizeof(char))
+			{
+				if (chars->size() >= array_type->size()) {
+					throw Value_error{"Cannot copy a string of {} characters to an array of {} characters", chars->size(), array_type->size()};
+				}
+				char* const char_buffer = static_cast<char*>(buffer);
+				chars->copy(char_buffer, chars->size());
+				memset(char_buffer + chars->size(), 0, array_type->size() - chars->size());
+				return type->buffersize();
+			}
+		}
+		throw Type_error{"Cannot copy operation expression string value to a non char array datatype"};
+	}
 	if (auto&& scalar_type = dynamic_pointer_cast<const Scalar_datatype>(type)) {
 		switch (scalar_type->kind()) {
 		case Scalar_kind::FLOAT: {

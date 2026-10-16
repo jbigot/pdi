@@ -330,6 +330,10 @@ An `OPERATION` can include logical and arithmetic operators grouped by
 parenthesis.
 The basic terms manipulated in an operation can be integer literals or
 references to the integer value of some data in the store.
+Adding two references to strings, i.e. to char arrays, concatenates them:
+`${a} + ${b}` is the string value of `a` followed by that of `b`, each up to its
+first NUL character.
+The other operators do not apply to strings.
 
 A `REFERENCE` is introduced by a dollar `$` sign and optionally enclosed in
 curly braces `{`, `}`.
@@ -345,7 +349,8 @@ A direct reference is possible as well as sub-references to:
 
 The value-type of an `EXPRESSION` is as follow:
 * if it's a `REFERENCE`, it has the  type of the referenced data in the store,
-* if it's a `OPERATION`, it is integer-valued,
+* if it's a `OPERATION`, it is integer-valued, unless it concatenates strings,
+  then it is string-valued,
 * if it's a `STRING_LITERAL`, it is string-valued.
 
 In addition, an integer can be interpreted as a string or as a boolean value

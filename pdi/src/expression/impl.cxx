@@ -1,5 +1,6 @@
 /*******************************************************************************
  * Copyright (C) 2015-2025 Commissariat a l'energie atomique et aux energies alternatives (CEA)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -26,8 +27,10 @@
 
 #include <iomanip>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
+#include <string_view>
 
 #include "pdi/array_datatype.h"
 #include "pdi/context.h"
@@ -50,8 +53,11 @@
 namespace PDI {
 
 using std::dynamic_pointer_cast;
+using std::nullopt;
+using std::optional;
 using std::setprecision;
 using std::string;
+using std::string_view;
 using std::stringstream;
 using std::unique_ptr;
 
@@ -60,12 +66,8 @@ Expression::Impl::~Impl() = default;
 string Expression::Impl::to_string(Context& ctx) const
 {
 	Ref_r raw_data = to_ref(ctx);
-	if (auto&& referenced_type = dynamic_pointer_cast<const Array_datatype>(raw_data.type())) {
-		if (auto&& scal_type = dynamic_pointer_cast<const Scalar_datatype>(referenced_type->subtype())) {
-			if (scal_type->datasize() == 1 && (scal_type->kind() == Scalar_kind::SIGNED || scal_type->kind() == Scalar_kind::UNSIGNED)) {
-				return string{static_cast<const char*>(raw_data.get()), referenced_type->size()};
-			}
-		}
+	if (optional<string_view> const content = char_array_content(raw_data)) {
+		return string{*content};
 	}
 	long lres = to_long(ctx);
 	double dres = to_double(ctx);
@@ -76,6 +78,19 @@ string Expression::Impl::to_string(Context& ctx) const
 		result << setprecision(17) << dres;
 	}
 	return result.str();
+}
+
+optional<string_view> Expression::Impl::char_array_content(const Ref_r& ref)
+{
+	if (auto&& array_type = dynamic_pointer_cast<const Array_datatype>(ref.type())) {
+		if (auto&& scal_type = dynamic_pointer_cast<const Scalar_datatype>(array_type->subtype())) {
+			if (scal_type->datasize() == 1 && (scal_type->kind() == Scalar_kind::SIGNED || scal_type->kind() == Scalar_kind::UNSIGNED)) {
+				string_view const content{static_cast<const char*>(ref.get()), array_type->size()};
+				return content.substr(0, content.find('\0'));
+			}
+		}
+	}
+	return nullopt;
 }
 
 Ref Expression::Impl::to_ref(Context& ctx, Datatype_sptr type) const
