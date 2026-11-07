@@ -51,6 +51,7 @@ and this project adheres to
   [#895](https://github.com/pdidev/pdi/issues/895).
 
 #### Changed
+* Improved the documentation, as requested in #ISSUE-240.
 
 #### Deprecated
 * The `TEST_DIR` and `CTEST_DIR` environment variables of
