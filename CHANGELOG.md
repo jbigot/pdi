@@ -14,6 +14,9 @@ and this project adheres to
 #### Added
 
 #### Changed
+* Reworked the documentation of the specification tree and of the plugins from a
+  grammar into a real documentation, as requested in
+  [#730](https://github.com/pdidev/pdi/issues/730).
 
 #### Deprecated
 
@@ -32,7 +35,10 @@ and this project adheres to
 * `find_package(PDI)` now sets `PDI_<component>_FOUND` for each component
   requested, so that a project can tell which optional components it got,
   fixing [#948](https://github.com/pdidev/pdi/issues/948).
-* Corrected errors in the documentation, part of
+* Corrected errors in the documentation, fixing
+  [#808](https://github.com/pdidev/pdi/issues/808),
+  [#841](https://github.com/pdidev/pdi/issues/841) and
+  [#915](https://github.com/pdidev/pdi/issues/915), and part of
   [#774](https://github.com/pdidev/pdi/issues/774) and
   [#916](https://github.com/pdidev/pdi/issues/916).
 
