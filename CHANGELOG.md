@@ -14,6 +14,7 @@ and this project adheres to
 #### Added
 
 #### Changed
+* Improved the documentation, as requested in #ISSUE-240.
 
 #### Deprecated
 
@@ -32,7 +33,7 @@ and this project adheres to
 * `find_package(PDI)` now sets `PDI_<component>_FOUND` for each component
   requested, so that a project can tell which optional components it got,
   fixing [#948](https://github.com/pdidev/pdi/issues/948).
-* Corrected errors in the documentation, part of
+* Corrected errors in the documentation, fixing #ISSUE-240, and part of
   [#774](https://github.com/pdidev/pdi/issues/774) and
   [#916](https://github.com/pdidev/pdi/issues/916).
 
