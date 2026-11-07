@@ -37,7 +37,8 @@ and this project adheres to
   fixing [#948](https://github.com/pdidev/pdi/issues/948).
 * Corrected errors in the documentation, fixing
   [#808](https://github.com/pdidev/pdi/issues/808),
-  [#841](https://github.com/pdidev/pdi/issues/841) and
+  [#841](https://github.com/pdidev/pdi/issues/841),
+  [#889](https://github.com/pdidev/pdi/issues/889) and
   [#915](https://github.com/pdidev/pdi/issues/915), and part of
   [#774](https://github.com/pdidev/pdi/issues/774) and
   [#916](https://github.com/pdidev/pdi/issues/916).
