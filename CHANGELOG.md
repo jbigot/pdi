@@ -17,7 +17,7 @@ and this project adheres to
 * Reworked the documentation of the specification tree and of the plugins from a
   grammar into a real documentation, as requested in
   [#730](https://github.com/pdidev/pdi/issues/730).
-* Improved the documentation, as requested in part of
+* Improved the documentation, as requested in #ISSUE-240, and in part of
   [#331](https://github.com/pdidev/pdi/issues/331).
 
 #### Deprecated
@@ -41,8 +41,8 @@ and this project adheres to
   [#808](https://github.com/pdidev/pdi/issues/808),
   [#841](https://github.com/pdidev/pdi/issues/841),
   [#889](https://github.com/pdidev/pdi/issues/889),
-  [#915](https://github.com/pdidev/pdi/issues/915) and
-  [#945](https://github.com/pdidev/pdi/issues/945), and part of
+  [#915](https://github.com/pdidev/pdi/issues/915),
+  [#945](https://github.com/pdidev/pdi/issues/945) and #ISSUE-240, and part of
   [#774](https://github.com/pdidev/pdi/issues/774) and
   [#916](https://github.com/pdidev/pdi/issues/916).
 
