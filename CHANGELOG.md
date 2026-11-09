@@ -40,8 +40,9 @@ and this project adheres to
 * Corrected errors in the documentation, fixing
   [#808](https://github.com/pdidev/pdi/issues/808),
   [#841](https://github.com/pdidev/pdi/issues/841),
-  [#889](https://github.com/pdidev/pdi/issues/889) and
-  [#915](https://github.com/pdidev/pdi/issues/915), and part of
+  [#889](https://github.com/pdidev/pdi/issues/889),
+  [#915](https://github.com/pdidev/pdi/issues/915) and
+  [#945](https://github.com/pdidev/pdi/issues/945), and part of
   [#774](https://github.com/pdidev/pdi/issues/774) and
   [#916](https://github.com/pdidev/pdi/issues/916).
 
