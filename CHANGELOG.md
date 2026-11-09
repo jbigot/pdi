@@ -60,6 +60,9 @@ and this project adheres to
   [#895](https://github.com/pdidev/pdi/issues/895).
 
 #### Changed
+* Improved the documentation, as requested in
+  [#840](https://github.com/pdidev/pdi/issues/840), and in part of
+  [#331](https://github.com/pdidev/pdi/issues/331).
 
 #### Deprecated
 * The `TEST_DIR` and `CTEST_DIR` environment variables of
@@ -84,6 +87,9 @@ and this project adheres to
   tells PDI where to look for plugins at runtime; pass
   `-DINSTALL_PDIPLUGINDIR=<dir>` in `CMAKE_FLAGS` to choose where they install,
   fixing [#905](https://github.com/pdidev/pdi/issues/905).
+* Corrected errors in the documentation, fixing
+  [#839](https://github.com/pdidev/pdi/issues/839) and
+  [#984](https://github.com/pdidev/pdi/issues/984).
 
 #### Security
 
