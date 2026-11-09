@@ -14,6 +14,8 @@ and this project adheres to
 #### Added
 
 #### Changed
+* Improved the documentation, as requested in part of
+  [#331](https://github.com/pdidev/pdi/issues/331).
 
 #### Deprecated
 
@@ -33,7 +35,8 @@ and this project adheres to
   requested, so that a project can tell which optional components it got,
   fixing [#948](https://github.com/pdidev/pdi/issues/948).
 * Corrected errors in the documentation, part of
-  [#774](https://github.com/pdidev/pdi/issues/774) and
+  [#774](https://github.com/pdidev/pdi/issues/774),
+  [#802](https://github.com/pdidev/pdi/issues/802) and
   [#916](https://github.com/pdidev/pdi/issues/916).
 
 #### Security
