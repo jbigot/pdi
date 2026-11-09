@@ -14,6 +14,8 @@ and this project adheres to
 #### Added
 
 #### Changed
+* Improved the documentation, as requested in part of
+  [#331](https://github.com/pdidev/pdi/issues/331).
 
 #### Deprecated
 
