@@ -43,7 +43,8 @@ and this project adheres to
   [#889](https://github.com/pdidev/pdi/issues/889),
   [#915](https://github.com/pdidev/pdi/issues/915),
   [#945](https://github.com/pdidev/pdi/issues/945) and #ISSUE-240, and part of
-  [#774](https://github.com/pdidev/pdi/issues/774) and
+  [#774](https://github.com/pdidev/pdi/issues/774),
+  [#802](https://github.com/pdidev/pdi/issues/802) and
   [#916](https://github.com/pdidev/pdi/issues/916).
 
 #### Security
