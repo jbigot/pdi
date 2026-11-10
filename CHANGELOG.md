@@ -40,6 +40,10 @@ and this project adheres to
 * Corrected multiple errors in the documentation, fixing part of
   [#774](https://github.com/pdidev/pdi/issues/774) and
   [#916](https://github.com/pdidev/pdi/issues/916).
+* `PDI_version` and Python's `pdi.version()` report an incompatible version
+  with the new `PDI_ERR_INVALID_VERSION` status, instead of `PDI_ERR_PLUGIN`
+  and a message about an invalid plugin, fixing
+  [#949](https://github.com/pdidev/pdi/issues/949)
 
 #### Security
 
