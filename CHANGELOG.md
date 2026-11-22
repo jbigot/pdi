@@ -64,7 +64,8 @@ and this project adheres to
 
 #### Changed
 * Improved the documentation, as requested in
-  [#840](https://github.com/pdidev/pdi/issues/840) and #ISSUE-240, and in part
+  [#840](https://github.com/pdidev/pdi/issues/840),
+  [#993](https://github.com/pdidev/pdi/issues/993) and #ISSUE-240, and in part
   of [#331](https://github.com/pdidev/pdi/issues/331).
 
 #### Deprecated
