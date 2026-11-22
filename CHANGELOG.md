@@ -66,7 +66,8 @@ and this project adheres to
 * Improved the documentation, as requested in
   [#840](https://github.com/pdidev/pdi/issues/840),
   [#993](https://github.com/pdidev/pdi/issues/993) and #ISSUE-240, and in part
-  of [#331](https://github.com/pdidev/pdi/issues/331).
+  of [#331](https://github.com/pdidev/pdi/issues/331) and
+  [#492](https://github.com/pdidev/pdi/issues/492).
 
 #### Deprecated
 * The `TEST_DIR` and `CTEST_DIR` environment variables of
