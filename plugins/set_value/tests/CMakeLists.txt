@@ -27,19 +27,6 @@
 cmake_minimum_required(VERSION 3.22...4.2)
 
 
-# Add the plugin path to PDI_PLUGIN_PATH
-set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY TEST_INCLUDE_FILE "${CMAKE_CURRENT_BINARY_DIR}/TestPath.cmake")
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/TestPath.cmake"
-     CONTENT "
-set(PDI_PLUGIN_PATH \"\$ENV{PDI_PLUGIN_PATH}\")\n
-if(\"x\${PDI_PLUGIN_PATH}x\" STREQUAL xx)\n
-set(ENV{PDI_PLUGIN_PATH} \"\$<TARGET_FILE_DIR:pdi_set_value_plugin>\")\n
-else()\n
-set(ENV{PDI_PLUGIN_PATH} \"\$<TARGET_FILE_DIR:pdi_set_value_plugin>:\${PDI_PLUGIN_PATH}\")\n
-endif()
-"
-)
-
 add_executable(set_value_01_C_expose set_value_test_01_expose.c)
 target_link_libraries(set_value_01_C_expose PDI::PDI_C)
 add_test(NAME set_value_01_C_expose COMMAND "$<TARGET_FILE:set_value_01_C_expose>" "${CMAKE_CURRENT_SOURCE_DIR}/set_value_test_01_expose.yml")

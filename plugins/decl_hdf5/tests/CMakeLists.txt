@@ -1,5 +1,6 @@
 #=============================================================================
 # Copyright (C) 2015-2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
+# Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
 # Copyright (C) 2021 Institute of Bioorganic Chemistry Polish Academy of Science (PSNC)
 # Copyright (C) 2022-2026 Centre National de Recherche Scientifique (CNRS)
 # Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
@@ -30,19 +31,6 @@
 #=============================================================================
 
 cmake_minimum_required(VERSION 3.22...4.2)
-
-# Add the plugin path to PDI_PLUGIN_PATH
-set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY TEST_INCLUDE_FILE "${CMAKE_CURRENT_BINARY_DIR}/TestPath.cmake")
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/TestPath.cmake"
-     CONTENT "
-set(PDI_PLUGIN_PATH \"\$ENV{PDI_PLUGIN_PATH}\")\n
-if(\"x\${PDI_PLUGIN_PATH}x\" STREQUAL xx)\n
-set(ENV{PDI_PLUGIN_PATH} \"\$<TARGET_FILE_DIR:pdi_decl_hdf5_plugin>\")\n
-else()\n
-set(ENV{PDI_PLUGIN_PATH} \"\$<TARGET_FILE_DIR:pdi_decl_hdf5_plugin>:\${PDI_PLUGIN_PATH}\")\n
-endif()
-"
-)
 
 add_executable(decl_hdf5_tests decl_hdf5_tests.cxx)
 target_link_libraries(decl_hdf5_tests PDI::PDI_C GTest::gmock GTest::gmock_main GTest::gtest ${HDF5_DEPS})

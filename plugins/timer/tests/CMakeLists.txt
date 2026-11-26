@@ -25,19 +25,6 @@
 
 cmake_minimum_required(VERSION 3.22...4.2)
 
-# Add the plugin path to PDI_PLUGIN_PATH
-set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY TEST_INCLUDE_FILE "${CMAKE_CURRENT_BINARY_DIR}/TestPath.cmake")
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/TestPath.cmake"
-     CONTENT "
-set(PDI_PLUGIN_PATH \"\$ENV{PDI_PLUGIN_PATH}\")\n
-if(\"x\${PDI_PLUGIN_PATH}x\" STREQUAL xx)\n
-set(ENV{PDI_PLUGIN_PATH} \"\$<TARGET_FILE_DIR:pdi_timer_plugin>\")\n
-else()\n
-set(ENV{PDI_PLUGIN_PATH} \"\$<TARGET_FILE_DIR:pdi_timer_plugin>:\${PDI_PLUGIN_PATH}\")\n
-endif()
-"
-)
-
 if("${PDI_BUILD_DECL_HDF5_PLUGIN}")
 add_executable(timer_unit_tests_h5 timer_unit_tests_h5.cxx)
 target_link_libraries(timer_unit_tests_h5 PDI::PDI_C PDI::PDI_plugins GTest::gmock GTest::gmock_main GTest::gtest)

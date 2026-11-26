@@ -70,6 +70,8 @@ and this project adheres to
   [#774](https://github.com/pdidev/pdi/issues/774).
 * The Spack environment of `spack.yaml` provides nlohmann-json, which the JSON
   plugin requires, as per [#779](https://github.com/pdidev/pdi/issues/779).
+* `pdirun` runs its command in the environment of its own installation even when
+  that of another PDI installation was loaded first.
 
 #### Security
 

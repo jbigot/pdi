@@ -88,6 +88,8 @@ target_link_libraries(PDI_C
 		PRIVATE spdlog::spdlog)
 target_compile_features(PDI_C PUBLIC cxx_std_20 c_std_17)
 set_property(TARGET PDI_C PROPERTY LIBRARY_OUTPUT_NAME "pdi")
+# The build tree mirrors the installation layout, so that whatever an installed PDI finds relative to itself, its plugins first, the build tree finds the same way.
+set_property(TARGET PDI_C PROPERTY LIBRARY_OUTPUT_DIRECTORY "${PDI_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
 set_property(TARGET PDI_C PROPERTY ENABLE_EXPORTS TRUE)
 set_property(TARGET PDI_C PROPERTY C_VISIBILITY_PRESET hidden)
 set_property(TARGET PDI_C PROPERTY CXX_VISIBILITY_PRESET hidden)
@@ -137,11 +139,12 @@ install(EXPORT PDI_plugins_EXPORT NAMESPACE "PDI::" DESTINATION "${INSTALL_PDICM
 
 # pdirun
 
-file(COPY scripts/pdirun_intree DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/")
+# The very script that gets installed, where it gets installed, so that it loads the env.sh configured below in the build tree as it does once installed.
+configure_file(scripts/pdirun "${PDI_BINARY_DIR}/${CMAKE_INSTALL_BINDIR}/pdirun" COPYONLY)
 add_executable(pdirun IMPORTED)
 add_executable(PDI::pdirun IMPORTED GLOBAL)
-set_target_properties(pdirun PDI::pdirun PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/pdirun_intree")
-install(PROGRAMS scripts/pdirun
+set_target_properties(pdirun PDI::pdirun PROPERTIES IMPORTED_LOCATION "${PDI_BINARY_DIR}/${CMAKE_INSTALL_BINDIR}/pdirun")
+install(PROGRAMS "${PDI_BINARY_DIR}/${CMAKE_INSTALL_BINDIR}/pdirun"
 		DESTINATION "${CMAKE_INSTALL_BINDIR}"
 		COMPONENT Runtime
 )
@@ -157,6 +160,7 @@ if("${PDI_BUILD_PYTHON}")
 	)
 	target_link_libraries(PDI_pysupport PUBLIC pybind11::pybind11 pybind11::python_link_helper PDI::PDI_plugins)
 	set_property(TARGET PDI_pysupport PROPERTY LIBRARY_OUTPUT_NAME "pdi_pysupport")
+	set_property(TARGET PDI_pysupport PROPERTY LIBRARY_OUTPUT_DIRECTORY "${PDI_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
 	set_property(TARGET PDI_pysupport PROPERTY ENABLE_EXPORTS TRUE)
 	set_property(TARGET PDI_pysupport PROPERTY C_VISIBILITY_PRESET hidden)
 	set_property(TARGET PDI_pysupport PROPERTY CXX_VISIBILITY_PRESET hidden)
@@ -191,7 +195,7 @@ if("${PDI_BUILD_PYTHON}")
 	set_property(TARGET PDI_python PROPERTY C_VISIBILITY_PRESET hidden)
 	set_property(TARGET PDI_python PROPERTY CXX_VISIBILITY_PRESET hidden)
 	set_property(TARGET PDI_python PROPERTY POSITION_INDEPENDENT_CODE ON)
-	set_property(TARGET PDI_python PROPERTY LIBRARY_OUTPUT_DIRECTORY pdi)
+	set_property(TARGET PDI_python PROPERTY LIBRARY_OUTPUT_DIRECTORY "${PDI_BINARY_DIR}/${INSTALL_PYTHON3_SITEARCHDIR}/pdi")
 	install(TARGETS PDI_python
 			LIBRARY DESTINATION "${INSTALL_PYTHON3_SITEARCHDIR}/pdi" COMPONENT Runtime
 	)
@@ -199,7 +203,7 @@ if("${PDI_BUILD_PYTHON}")
 			DESTINATION "${INSTALL_PYTHON3_SITEARCHDIR}"
 			COMPONENT Runtime
 	)
-	configure_file("src/python/pdi/__init__.py" "pdi" COPYONLY)
+	configure_file("src/python/pdi/__init__.py" "${PDI_BINARY_DIR}/${INSTALL_PYTHON3_SITEARCHDIR}/pdi/__init__.py" COPYONLY)
 
 endif()
 
@@ -223,6 +227,7 @@ if("${PDI_BUILD_FORTRAN}")
 			PRIVATE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>"
 	)
 	set_property(TARGET PDI_f90 PROPERTY LIBRARY_OUTPUT_NAME "pdi_f90")
+	set_property(TARGET PDI_f90 PROPERTY LIBRARY_OUTPUT_DIRECTORY "${PDI_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
 	set_property(TARGET PDI_f90 PROPERTY VERSION ${PDI_VERSION})
 	set_property(TARGET PDI_f90 PROPERTY SOVERSION ${PDI_VERSION_MAJOR})
 	set_property(TARGET PDI_f90 PROPERTY PDI_MAJOR_VERSION ${PDI_VERSION_MAJOR})
@@ -259,13 +264,13 @@ endif()
 
 # Installable config
 
-configure_file(scripts/env.sh.in env.sh @ONLY)
-configure_file(scripts/env.xsh env.bash @ONLY)
-configure_file(scripts/env.xsh env.zsh @ONLY)
+configure_file(scripts/env.sh.in "${PDI_BINARY_DIR}/${INSTALL_PDIDATADIR}/env.sh" @ONLY)
+configure_file(scripts/env.xsh "${PDI_BINARY_DIR}/${INSTALL_PDIDATADIR}/env.bash" @ONLY)
+configure_file(scripts/env.xsh "${PDI_BINARY_DIR}/${INSTALL_PDIDATADIR}/env.zsh" @ONLY)
 install(FILES
-			"${CMAKE_CURRENT_BINARY_DIR}/env.bash"
-			"${CMAKE_CURRENT_BINARY_DIR}/env.sh"
-			"${CMAKE_CURRENT_BINARY_DIR}/env.zsh"
+			"${PDI_BINARY_DIR}/${INSTALL_PDIDATADIR}/env.bash"
+			"${PDI_BINARY_DIR}/${INSTALL_PDIDATADIR}/env.sh"
+			"${PDI_BINARY_DIR}/${INSTALL_PDIDATADIR}/env.zsh"
 		DESTINATION "${INSTALL_PDIDATADIR}"
 		COMPONENT Runtime
 )

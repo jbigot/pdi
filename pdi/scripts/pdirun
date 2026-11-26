@@ -6,6 +6,9 @@ then
 	shift
 fi
 
+# Load the environment of the PDI this script belongs to, even after that of another one: env.sh does nothing while PDI_DIR is set.
+unset PDI_DIR
+
 # this in in bin/, go up one directories
 . "$(dirname "$0")/../share/pdi/env.sh"
 
