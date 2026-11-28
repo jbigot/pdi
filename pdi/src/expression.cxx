@@ -1,6 +1,7 @@
 /*******************************************************************************
  * Copyright (C) 2015-2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
  * Copyright (C) 2020 Institute of Bioorganic Chemistry Polish Academy of Science (PSNC)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -44,6 +45,7 @@
 #include "expression/impl/int_literal.h"
 #include "expression/impl/operation.h"
 #include "expression/impl/reference_expression.h"
+#include "expression/impl/string_literal.h"
 
 #include "pdi/expression.h"
 
@@ -126,6 +128,17 @@ Expression Expression::operator% (const Expression& expr) const
 {
 	return unique_ptr<Expression::Impl>{new Expression::Impl::Operation(*this, Expression::Impl::Operation::Operator::MOD, expr)};
 	;
+}
+
+Expression& Expression::cat(const Expression& expr)
+{
+	m_impl = Impl::String_literal::concat(*this, expr);
+	return *this;
+}
+
+Expression cat(const Expression& first, const Expression& second)
+{
+	return Expression{Expression::Impl::String_literal::concat(first, second)};
 }
 
 long Expression::to_long(Context& ctx) const

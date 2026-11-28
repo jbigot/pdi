@@ -1,5 +1,6 @@
 /*******************************************************************************
  * Copyright (C) 2015-2021 Commissariat a l'energie atomique et aux energies alternatives (CEA)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -122,6 +123,14 @@ struct PDI_NO_EXPORT Expression::Impl {
 	 * \return number of copied bytes to buffer
 	 */
 	virtual size_t copy_value(Context& ctx, void* buffer, Datatype_sptr type) const = 0;
+
+	/** Formats a number as the string value of an expression
+	 *
+	 * \param lres the value of the number as an integer
+	 * \param dres the value of the number as a floating point value
+	 * \return the integer value when it equals the floating point one, the floating point value otherwise
+	 */
+	static std::string number_to_string(long lres, double dres);
 
 	/** Parse a double value as Impl
 	 *

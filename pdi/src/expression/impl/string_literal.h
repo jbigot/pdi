@@ -1,5 +1,6 @@
 /*******************************************************************************
  * Copyright (C) 2015-2021 Commissariat a l'energie atomique et aux energies alternatives (CEA)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -45,6 +46,17 @@ struct PDI_NO_EXPORT Expression::Impl::String_literal: public Expression::Impl {
 
 	/// array of subvalues
 	std::vector<Subvalue> m_values;
+
+	/** Builds the string literal that evaluates to the string value of an expression followed by that of another
+	 *
+	 * A string literal operand contributes its parts, so that the concatenation of two string literals is the string literal of both texts, and an
+	 * empty expression contributes nothing.
+	 *
+	 * \param first the expression that comes first
+	 * \param second the expression that follows it
+	 * \return the concatenation of both expressions
+	 */
+	static std::unique_ptr<String_literal> concat(const Expression& first, const Expression& second);
 
 	std::unique_ptr<Impl> clone() const override;
 
