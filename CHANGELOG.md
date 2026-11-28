@@ -16,6 +16,9 @@ and this project adheres to
   [#804](https://github.com/pdidev/pdi/issues/804)
 
 #### Changed
+* A $-expression that is an operation on a string, such as `${a}+${b}` with
+  `a` and `b` strings, is the string of its text, `<a>+<b>`, instead of an
+  error, as per [#830](https://github.com/pdidev/pdi/issues/830).
 
 #### Deprecated
 
@@ -56,6 +59,9 @@ and this project adheres to
   [#829](https://github.com/pdidev/pdi/issues/829).
 * `PDI::Expression` can be built from a `std::string_view`, part of
   [#999](https://github.com/pdidev/pdi/issues/999).
+* `PDI::cat(a, b)`, and `a.cat(b)` in place, concatenate the string values of
+  two `PDI::Expression`, as `"${a}${b}"` would, as per
+  [#830](https://github.com/pdidev/pdi/issues/830).
 * `PDI::Expression` supports the `+=`, `-=`, `*=`, `/=` and `%=` operators,
   `a += b` behaving like `a = a + b`, as per
   [#857](https://github.com/pdidev/pdi/issues/857)

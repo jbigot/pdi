@@ -47,6 +47,17 @@ struct Raw_string {
 /// The tag to select the Expression constructors that build a string without parsing it
 inline constexpr Raw_string RAW_STRING{};
 
+/** Builds the concatenation of two expressions
+ *
+ * The result evaluates to the string value of the first expression followed by that of the second, as `"${first}${second}"` would.
+ * An empty expression contributes nothing.
+ *
+ * \param[in] first the expression that comes first
+ * \param[in] second the expression that follows it
+ * \return the concatenation of both expressions
+ */
+PDI_EXPORT Expression cat(const Expression& first, const Expression& second);
+
 class PDI_EXPORT Expression
 {
 	struct PDI_NO_EXPORT Impl;
@@ -54,6 +65,8 @@ class PDI_EXPORT Expression
 	std::unique_ptr<Impl> m_impl;
 
 	Expression(std::unique_ptr<Impl>);
+
+	friend Expression cat(const Expression& first, const Expression& second);
 
 public:
 	/** Builds an empty expression
@@ -223,6 +236,15 @@ public:
 	 * \return *this
 	 */
 	Expression& operator%= (const Expression& expr);
+
+	/** Concatenates an expression at the end of this one
+	 *
+	 * `a.cat(b)` behaves like `a = cat(a, b)`
+	 *
+	 * \param[in] expr the expression to concatenate
+	 * \return *this
+	 */
+	Expression& cat(const Expression& expr);
 
 	/** Checks whether this is an empty expression
 	 *

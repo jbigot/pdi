@@ -330,6 +330,8 @@ An `OPERATION` can include logical and arithmetic operators grouped by
 parenthesis.
 The basic terms manipulated in an operation can be integer literals or
 references to the integer value of some data in the store.
+When one of the terms of an expression that is an `OPERATION` as a whole evaluates to a string, the expression is instead the `STRING_LITERAL` of its text: with `a` holding `<a>` and `b` holding `<b>`, `${a}+${b}` is the string `<a>+<b>`.
+An operation between `$(` and `)` in a `STRING_LITERAL` fails instead when one of its terms is a string.
 
 A `REFERENCE` is introduced by a dollar `$` sign and optionally enclosed in
 curly braces `{`, `}`.
@@ -345,7 +347,8 @@ A direct reference is possible as well as sub-references to:
 
 The value-type of an `EXPRESSION` is as follow:
 * if it's a `REFERENCE`, it has the  type of the referenced data in the store,
-* if it's a `OPERATION`, it is integer-valued,
+* if it's a `OPERATION`, it is integer-valued, unless one of its terms is a
+  string, then it is the string of its text,
 * if it's a `STRING_LITERAL`, it is string-valued.
 
 In addition, an integer can be interpreted as a string or as a boolean value

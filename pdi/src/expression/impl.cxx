@@ -1,5 +1,6 @@
 /*******************************************************************************
  * Copyright (C) 2015-2025 Commissariat a l'energie atomique et aux energies alternatives (CEA)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -67,8 +68,11 @@ string Expression::Impl::to_string(Context& ctx) const
 			}
 		}
 	}
-	long lres = to_long(ctx);
-	double dres = to_double(ctx);
+	return number_to_string(to_long(ctx), to_double(ctx));
+}
+
+string Expression::Impl::number_to_string(long lres, double dres)
+{
 	stringstream result;
 	if (static_cast<double>(lres) == dres) {
 		result << lres;
@@ -107,7 +111,14 @@ unique_ptr<Expression::Impl> Expression::Impl::parse(char const * val_str)
 		unique_ptr<Expression::Impl> result = Impl::Operation::parse(&parse_val, 1);
 		while (isspace(*parse_val))
 			++parse_val;
-		if (!*parse_val) return result; // take this if we parsed the whole string, otherwise, parse as a string
+		if (!*parse_val) { // take this if we parsed the whole string, otherwise, parse as a string
+			if (Operation* const operation = dynamic_cast<Operation*>(result.get())) {
+				// an operation whose operands are strings is the string of its text
+				const char* string_val = val_str;
+				operation->m_as_string = Expression{String_literal::parse(&string_val)};
+			}
+			return result;
+		}
 	} catch (Error&) {
 	}
 	// in case of error, parse as a string

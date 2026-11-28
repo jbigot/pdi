@@ -179,6 +179,17 @@ Expression& Expression::operator%= (const Expression& expr)
 	return *this;
 }
 
+Expression& Expression::cat(const Expression& expr)
+{
+	m_impl = Impl::String_literal::concat(*this, expr);
+	return *this;
+}
+
+Expression cat(const Expression& first, const Expression& second)
+{
+	return Expression{Expression::Impl::String_literal::concat(first, second)};
+}
+
 long Expression::to_long(Context& ctx) const
 {
 	return m_impl->to_long(ctx);

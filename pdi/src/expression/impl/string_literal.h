@@ -51,6 +51,17 @@ struct PDI_NO_EXPORT Expression::Impl::String_literal: public Expression::Impl {
 
 	explicit String_literal(std::string start);
 
+	/** Builds the string literal that evaluates to the string value of an expression followed by that of another
+	 *
+	 * A string literal operand contributes its parts, so that the concatenation of two string literals is the string literal of both texts, and an
+	 * empty expression contributes nothing.
+	 *
+	 * \param first the expression that comes first
+	 * \param second the expression that follows it
+	 * \return the concatenation of both expressions
+	 */
+	static std::unique_ptr<String_literal> concat(const Expression& first, const Expression& second);
+
 	std::unique_ptr<Impl> clone() const override;
 
 	long to_long(Context& ctx) const override;
