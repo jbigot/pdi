@@ -39,6 +39,13 @@
 
 namespace PDI {
 
+struct Raw_string {
+	explicit constexpr Raw_string() = default;
+};
+
+/// The tag to select the Expression constructors that build a string without parsing it
+inline constexpr Raw_string RAW_STRING{};
+
 class PDI_EXPORT Expression
 {
 	struct PDI_NO_EXPORT Impl;
@@ -83,6 +90,13 @@ public:
 	 * \param[in] expr the string to parse
 	 */
 	Expression(const std::string& expr);
+
+	/** Builds an expression from a string without evaluating any $-expression in it, as if they were all escaped
+	 *
+	 * \param[in] raw a tag to select this constructor
+	 * \param[in] expr the string to use as is
+	 */
+	Expression(Raw_string raw, std::string expr);
 
 	/** Builds an expression that represents an integer
 	 *
