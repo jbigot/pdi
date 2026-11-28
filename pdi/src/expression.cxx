@@ -74,7 +74,7 @@ Expression::Expression(const Expression& value)
 Expression::Expression(Expression&& value) = default;
 
 Expression::Expression(string_view val_str)
-	: Expression{string(val_str.begin(), val_str.end()).c_str()} //TODO: switch the whole parsing API to string_view
+	: Expression{string(val_str).c_str()} // the parser reads a NUL-terminated string until #999 is fixed
 {}
 
 Expression::Expression(const char* val_str)
@@ -123,13 +123,7 @@ Expression Expression::operator+ (const Expression& expr) const
 
 Expression& Expression::operator+= (const Expression& expr)
 {
-	auto const * const first = dynamic_cast<const Impl::String_literal*>(m_impl.get());
-	auto const * const second = dynamic_cast<const Impl::String_literal*>(expr.m_impl.get());
-	if (first && second) {
-		m_impl = Impl::String_literal::concat(*first, *second);
-	} else {
-		m_impl = make_unique<Impl::Operation>(*this, Impl::Operation::Operator::PLUS, expr);
-	}
+	m_impl = make_unique<Impl::Operation>(*this, Impl::Operation::Operator::PLUS, expr);
 	return *this;
 }
 
@@ -183,6 +177,17 @@ Expression& Expression::operator%= (const Expression& expr)
 {
 	m_impl = make_unique<Impl::Operation>(*this, Impl::Operation::Operator::MOD, expr);
 	return *this;
+}
+
+Expression& Expression::cat(const Expression& expr)
+{
+	m_impl = Impl::String_literal::concat(*this, expr);
+	return *this;
+}
+
+Expression cat(const Expression& first, const Expression& second)
+{
+	return Expression{Expression::Impl::String_literal::concat(first, second)};
 }
 
 long Expression::to_long(Context& ctx) const

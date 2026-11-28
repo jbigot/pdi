@@ -27,10 +27,8 @@
 
 #include <iomanip>
 #include <memory>
-#include <optional>
 #include <sstream>
 #include <string>
-#include <string_view>
 
 #include "pdi/array_datatype.h"
 #include "pdi/context.h"
@@ -53,11 +51,8 @@
 namespace PDI {
 
 using std::dynamic_pointer_cast;
-using std::nullopt;
-using std::optional;
 using std::setprecision;
 using std::string;
-using std::string_view;
 using std::stringstream;
 using std::unique_ptr;
 
@@ -66,11 +61,18 @@ Expression::Impl::~Impl() = default;
 string Expression::Impl::to_string(Context& ctx) const
 {
 	Ref_r raw_data = to_ref(ctx);
-	if (optional<string_view> const content = char_array_content(raw_data)) {
-		return string{*content};
+	if (auto&& referenced_type = dynamic_pointer_cast<const Array_datatype>(raw_data.type())) {
+		if (auto&& scal_type = dynamic_pointer_cast<const Scalar_datatype>(referenced_type->subtype())) {
+			if (scal_type->datasize() == 1 && (scal_type->kind() == Scalar_kind::SIGNED || scal_type->kind() == Scalar_kind::UNSIGNED)) {
+				return string{static_cast<const char*>(raw_data.get()), referenced_type->size()};
+			}
+		}
 	}
-	long lres = to_long(ctx);
-	double dres = to_double(ctx);
+	return number_to_string(to_long(ctx), to_double(ctx));
+}
+
+string Expression::Impl::number_to_string(long lres, double dres)
+{
 	stringstream result;
 	if (static_cast<double>(lres) == dres) {
 		result << lres;
@@ -78,19 +80,6 @@ string Expression::Impl::to_string(Context& ctx) const
 		result << setprecision(17) << dres;
 	}
 	return result.str();
-}
-
-optional<string_view> Expression::Impl::char_array_content(const Ref_r& ref)
-{
-	if (auto&& array_type = dynamic_pointer_cast<const Array_datatype>(ref.type())) {
-		if (auto&& scal_type = dynamic_pointer_cast<const Scalar_datatype>(array_type->subtype())) {
-			if (scal_type->datasize() == 1 && (scal_type->kind() == Scalar_kind::SIGNED || scal_type->kind() == Scalar_kind::UNSIGNED)) {
-				string_view const content{static_cast<const char*>(ref.get()), array_type->size()};
-				return content.substr(0, content.find('\0'));
-			}
-		}
-	}
-	return nullopt;
 }
 
 Ref Expression::Impl::to_ref(Context& ctx, Datatype_sptr type) const
@@ -122,7 +111,14 @@ unique_ptr<Expression::Impl> Expression::Impl::parse(char const * val_str)
 		unique_ptr<Expression::Impl> result = Impl::Operation::parse(&parse_val, 1);
 		while (isspace(*parse_val))
 			++parse_val;
-		if (!*parse_val) return result; // take this if we parsed the whole string, otherwise, parse as a string
+		if (!*parse_val) { // take this if we parsed the whole string, otherwise, parse as a string
+			if (Operation* const operation = dynamic_cast<Operation*>(result.get())) {
+				// an operation whose operands are strings is the string of its text
+				const char* string_val = val_str;
+				operation->m_as_string = Expression{String_literal::parse(&string_val)};
+			}
+			return result;
+		}
 	} catch (Error&) {
 	}
 	// in case of error, parse as a string

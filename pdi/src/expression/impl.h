@@ -28,9 +28,7 @@
 
 #include <map>
 #include <memory>
-#include <optional>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -126,12 +124,13 @@ struct PDI_NO_EXPORT Expression::Impl {
 	 */
 	virtual size_t copy_value(Context& ctx, void* buffer, Datatype_sptr type) const = 0;
 
-	/** Accesses the characters of a referenced char array, as a C string
+	/** Formats a number as the string value of an expression
 	 *
-	 * \param ref the reference to access
-	 * \return the characters of the array up to its first NUL, or to its end if it holds none, or nothing if ref is not a char array
+	 * \param lres the value of the number as an integer
+	 * \param dres the value of the number as a floating point value
+	 * \return the integer value when it equals the floating point one, the floating point value otherwise
 	 */
-	static std::optional<std::string_view> char_array_content(const Ref_r& ref);
+	static std::string number_to_string(long lres, double dres);
 
 	/** Parse a double value as Impl
 	 *

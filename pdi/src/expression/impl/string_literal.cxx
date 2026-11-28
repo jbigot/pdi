@@ -60,12 +60,25 @@ Expression::Impl::String_literal::String_literal(string start)
 	: m_start(std::move(start))
 {}
 
-unique_ptr<Expression::Impl::String_literal> Expression::Impl::String_literal::concat(const String_literal& first, const String_literal& second)
+unique_ptr<Expression::Impl::String_literal> Expression::Impl::String_literal::concat(const Expression& first, const Expression& second)
 {
-	auto result = make_unique<String_literal>(first);
-	string& tail = result->m_values.empty() ? result->m_start : result->m_values.back().second;
-	tail += second.m_start;
-	result->m_values.insert(result->m_values.end(), second.m_values.begin(), second.m_values.end());
+	unique_ptr<String_literal> result;
+	if (const String_literal* const first_literal = dynamic_cast<const String_literal*>(first.m_impl.get())) {
+		result = make_unique<String_literal>(*first_literal);
+	} else {
+		result = make_unique<String_literal>();
+		if (first) {
+			result->m_values.emplace_back(first, "");
+		}
+	}
+
+	if (const String_literal* const second_literal = dynamic_cast<const String_literal*>(second.m_impl.get())) {
+		string& tail = result->m_values.empty() ? result->m_start : result->m_values.back().second;
+		tail += second_literal->m_start;
+		result->m_values.insert(result->m_values.end(), second_literal->m_values.begin(), second_literal->m_values.end());
+	} else if (second) {
+		result->m_values.emplace_back(second, "");
+	}
 	return result;
 }
 

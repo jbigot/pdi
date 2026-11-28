@@ -12,10 +12,11 @@ and this project adheres to
 ### For users
 
 #### Added
-* In a $-expression, adding two strings concatenates them, as in
-  `${a} + ${b}`, as per [#830](https://github.com/pdidev/pdi/issues/830).
 
 #### Changed
+* A $-expression that is an operation on a string, such as `${a}+${b}` with
+  `a` and `b` strings, is the string of its text, `<a>+<b>`, instead of an
+  error, as per [#830](https://github.com/pdidev/pdi/issues/830).
 
 #### Deprecated
 
@@ -52,12 +53,14 @@ and this project adheres to
   directory it builds in, and a `--ctest-outdir <dir>` option to choose where
   it writes the JUnit test reports, part of
   [#895](https://github.com/pdidev/pdi/issues/895).
-* `PDI::Expression` can be built from a `std::string_view`, and from a string
-  that is used as is, without parsing the $-expressions it holds, with
-  `PDI::Expression(PDI::RAW_STRING, str)`, as per
-  [#829](https://github.com/pdidev/pdi/issues/829)
-* Adding two string `PDI::Expression` concatenates them, as per
-  [#830](https://github.com/pdidev/pdi/issues/830)
+* `PDI::Expression(PDI::RAW_STRING, str)` builds an expression that is the
+  string `str` as is, without parsing the $-expressions it holds, as per
+  [#829](https://github.com/pdidev/pdi/issues/829).
+* `PDI::Expression` can be built from a `std::string_view`, part of
+  [#999](https://github.com/pdidev/pdi/issues/999).
+* `PDI::cat(a, b)`, and `a.cat(b)` in place, concatenate the string values of
+  two `PDI::Expression`, as `"${a}${b}"` would, as per
+  [#830](https://github.com/pdidev/pdi/issues/830).
 * `PDI::Expression` supports the `+=`, `-=`, `*=`, `/=` and `%=` operators,
   `a += b` behaving like `a = a + b`, as per
   [#857](https://github.com/pdidev/pdi/issues/857)

@@ -26,10 +26,9 @@
 
 #include "config.h"
 
-#include <cstring>
 #include <memory>
 #include <optional>
-#include <string_view>
+#include <string>
 #include <type_traits>
 
 #include "pdi/array_datatype.h"
@@ -48,10 +47,10 @@ namespace PDI {
 using std::dynamic_pointer_cast;
 using std::is_integral_v;
 using std::make_shared;
-using std::make_unique_for_overwrite;
+using std::nullopt;
 using std::optional;
 using std::remove_cv_t;
-using std::string_view;
+using std::string;
 using std::unique_ptr;
 
 namespace {
@@ -62,17 +61,16 @@ Ref wrap(Valtype val)
 	return Ref(new Valtype(val), [](void* p) { delete reinterpret_cast<Valtype*>(p); }, Scalar_datatype::type_for_v<Valtype>, true, false);
 }
 
-/** Builds a NUL-terminated char array holding the concatenation of two strings
+/** Checks whether a reference is a string, i.e. an array of chars
  */
-Ref concat(string_view first, string_view second)
+bool is_string(const Ref& ref)
 {
-	size_t const size = first.size() + second.size();
-	Datatype_sptr const type = Array_datatype::make(Scalar_datatype::make(Scalar_kind::UNSIGNED, sizeof(char)), size + 1);
-	unique_ptr<char[]> data = make_unique_for_overwrite<char[]>(size + 1);
-	first.copy(data.get(), first.size());
-	second.copy(data.get() + first.size(), second.size());
-	data[size] = '\0';
-	return Ref(data.release(), [](void* p) { delete[] static_cast<char*>(p); }, type, true, false);
+	if (auto&& array_type = dynamic_pointer_cast<const Array_datatype>(ref.type())) {
+		if (auto&& scalar_type = dynamic_pointer_cast<const Scalar_datatype>(array_type->subtype())) {
+			return scalar_type->datasize() == 1 && (scalar_type->kind() == Scalar_kind::SIGNED || scalar_type->kind() == Scalar_kind::UNSIGNED);
+		}
+	}
+	return false;
 }
 
 } // namespace
@@ -186,9 +184,33 @@ Expression::Impl::Operation::Operation(Expression first_operand, Operator op, Ex
 	m_operands.emplace_back(op, secend_operand);
 }
 
+const Expression& Expression::Impl::Operation::as_string() const
+{
+	if (!m_as_string) {
+		throw Type_error("Cannot apply an operation to a string");
+	}
+	return m_as_string;
+}
+
+optional<Ref> Expression::Impl::Operation::evaluate_operand(Context& ctx, const Expression& operand)
+{
+	if (const Operation* const operation = dynamic_cast<const Operation*>(operand.m_impl.get()); operation && !operation->m_as_string) {
+		return operation->evaluate(ctx);
+	}
+	Ref result = operand.to_ref(ctx);
+	if (is_string(result)) {
+		return nullopt;
+	}
+	return result;
+}
+
 double Expression::Impl::Operation::to_double(Context& ctx) const
 {
-	Ref_r const ref_value = to_ref(ctx);
+	optional<Ref> const result = evaluate(ctx);
+	if (!result) {
+		return as_string().to_double(ctx);
+	}
+	Ref_r const ref_value{*result};
 	if (!ref_value) {
 		throw Value_error("Unexpected null value for operation");
 	}
@@ -197,30 +219,55 @@ double Expression::Impl::Operation::to_double(Context& ctx) const
 
 long Expression::Impl::Operation::to_long(Context& ctx) const
 {
-	Ref_r const ref_value = to_ref(ctx);
+	optional<Ref> const result = evaluate(ctx);
+	if (!result) {
+		return as_string().to_long(ctx);
+	}
+	Ref_r const ref_value{*result};
 	if (!ref_value) {
 		throw Value_error("Unexpected null value for operation");
 	}
 	return ref_value.scalar_value<long>();
 }
 
+string Expression::Impl::Operation::to_string(Context& ctx) const
+{
+	optional<Ref> const result = evaluate(ctx);
+	if (!result) {
+		return as_string().to_string(ctx);
+	}
+	Ref_r const ref_value{*result};
+	if (!ref_value) {
+		throw Value_error("Unexpected null value for operation");
+	}
+	return number_to_string(ref_value.scalar_value<long>(), ref_value.scalar_value<double>());
+}
+
 Ref Expression::Impl::Operation::to_ref(Context& ctx) const
 {
-	Ref_r computed_ref = m_first_operand.to_ref(ctx);
+	if (optional<Ref> result = evaluate(ctx)) {
+		return std::move(*result);
+	}
+	return as_string().to_ref(ctx);
+}
+
+optional<Ref> Expression::Impl::Operation::evaluate(Context& ctx) const
+{
+	optional<Ref> const first_ref = evaluate_operand(ctx, m_first_operand);
+	if (!first_ref) {
+		return nullopt;
+	}
+	Ref_r computed_ref{*first_ref};
 	for (auto&& op: m_operands) {
-		Ref_r const operand_ref = op.second.to_ref(ctx);
-		if (op.first == PLUS) {
-			optional<string_view> const computed_chars = char_array_content(computed_ref);
-			optional<string_view> const operand_chars = char_array_content(operand_ref);
-			if (computed_chars && operand_chars) {
-				computed_ref = concat(*computed_chars, *operand_chars);
-				continue;
-			}
+		optional<Ref> const operand = evaluate_operand(ctx, op.second);
+		if (!operand) {
+			return nullopt;
 		}
 		auto computed_type = dynamic_pointer_cast<Scalar_datatype const>(computed_ref.type());
 		if (!computed_type) {
 			throw Type_error("Cannot apply operation on non-scalar value");
 		}
+		Ref_r const operand_ref{*operand};
 		switch (computed_type->kind()) {
 		case Scalar_kind::FLOAT: {
 			switch (computed_type->datasize()) {
@@ -274,7 +321,7 @@ Ref Expression::Impl::Operation::to_ref(Context& ctx) const
 			throw Type_error("Unable to compute on data of unknown type");
 		}
 	}
-	return computed_ref;
+	return Ref{computed_ref};
 }
 
 template <class T>
@@ -287,23 +334,11 @@ size_t from_long_cpy(void* buffer, long value_long)
 
 size_t Expression::Impl::Operation::copy_value(Context& ctx, void* buffer, Datatype_sptr type) const
 {
-	Ref_r value = to_ref(ctx);
-	if (optional<string_view> const chars = char_array_content(value)) {
-		if (auto&& array_type = dynamic_pointer_cast<const Array_datatype>(type)) {
-			if (auto&& char_type = dynamic_pointer_cast<const Scalar_datatype>(array_type->subtype());
-			    char_type && char_type->datasize() == sizeof(char))
-			{
-				if (chars->size() >= array_type->size()) {
-					throw Value_error{"Cannot copy a string of {} characters to an array of {} characters", chars->size(), array_type->size()};
-				}
-				char* const char_buffer = static_cast<char*>(buffer);
-				chars->copy(char_buffer, chars->size());
-				memset(char_buffer + chars->size(), 0, array_type->size() - chars->size());
-				return type->buffersize();
-			}
-		}
-		throw Type_error{"Cannot copy operation expression string value to a non char array datatype"};
+	optional<Ref> const result = evaluate(ctx);
+	if (!result) {
+		return as_string().m_impl->copy_value(ctx, buffer, type);
 	}
+	Ref_r value{*result};
 	if (auto&& scalar_type = dynamic_pointer_cast<const Scalar_datatype>(type)) {
 		switch (scalar_type->kind()) {
 		case Scalar_kind::FLOAT: {
@@ -369,6 +404,7 @@ unique_ptr<Expression::Impl> Expression::Impl::Operation::clone() const
 	for (const auto& element: m_operands) {
 		result->m_operands.emplace_back(element.first, element.second);
 	}
+	result->m_as_string = m_as_string;
 	return result;
 }
 
