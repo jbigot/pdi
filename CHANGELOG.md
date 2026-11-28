@@ -53,6 +53,10 @@ and this project adheres to
   [#895](https://github.com/pdidev/pdi/issues/895).
 
 #### Changed
+* The conversion of a `PDI::Expression` to `bool` is now explicit: code that
+  relied on the implicit conversion, as in `bool b = expr;`, must convert
+  explicitly, and an expression can now be combined with a number or a C
+  string, as in `expr + 1L`.
 
 #### Deprecated
 * The `TEST_DIR` and `CTEST_DIR` environment variables of
