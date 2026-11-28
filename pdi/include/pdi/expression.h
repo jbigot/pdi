@@ -127,12 +127,30 @@ public:
 	 */
 	Expression operator+ (const Expression& expr) const;
 
+	/** Summation assignment operator of an expression
+	 *
+	 * `a += b` behaves like `a = a + b`
+	 *
+	 * \param[in] expr the expression to add
+	 * \return *this
+	 */
+	Expression& operator+= (const Expression& expr);
+
 	/** Multiplication operator of an expression
 	 *
 	 * \param[in] expr the expression to multiply
 	 * \return Expression as a result of multiplication
 	 */
 	Expression operator* (const Expression& expr) const;
+
+	/** Multiplication assignment operator of an expression
+	 *
+	 * `a *= b` behaves like `a = a * b`
+	 *
+	 * \param[in] expr the expression to multiply
+	 * \return *this
+	 */
+	Expression& operator*= (const Expression& expr);
 
 	/** Subtraction operator of an expression
 	 *
@@ -141,6 +159,15 @@ public:
 	 */
 	Expression operator- (const Expression& expr) const;
 
+	/** Subtraction assignment operator of an expression
+	 *
+	 * `a -= b` behaves like `a = a - b`
+	 *
+	 * \param[in] expr the expression to subtract
+	 * \return *this
+	 */
+	Expression& operator-= (const Expression& expr);
+
 	/** Division operator of an expression
 	 *
 	 * \param[in] expr the expression to divide
@@ -148,12 +175,30 @@ public:
 	 */
 	Expression operator/ (const Expression& expr) const;
 
+	/** Division assignment operator of an expression
+	 *
+	 * `a /= b` behaves like `a = a / b`
+	 *
+	 * \param[in] expr the expression to divide
+	 * \return *this
+	 */
+	Expression& operator/= (const Expression& expr);
+
 	/** Modulo operator of an expression
 	 *
 	 * \param[in] expr the expression to use modulo
 	 * \return Expression as a result of modulo
 	 */
 	Expression operator% (const Expression& expr) const;
+
+	/** Modulo assignment operator of an expression
+	 *
+	 * `a %= b` behaves like `a = a % b`
+	 *
+	 * \param[in] expr the expression to use modulo
+	 * \return *this
+	 */
+	Expression& operator%= (const Expression& expr);
 
 	/** Checks whether this is an empty expression
 	 *

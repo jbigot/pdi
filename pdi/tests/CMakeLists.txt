@@ -66,6 +66,7 @@ add_executable(PDI_unit_tests
 		PDI_datatype_attributes.cxx
 		PDI_error.cxx
 		PDI_expression.cxx
+		PDI_expression_compound_assignment.cxx
 		PDI_expression_conversion.cxx
 # 		PDI_initialize_plugins.cxx
 		PDI_member.cxx

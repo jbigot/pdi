@@ -1,6 +1,7 @@
 /*******************************************************************************
  * Copyright (C) 2015-2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
  * Copyright (C) 2020 Institute of Bioorganic Chemistry Polish Academy of Science (PSNC)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -49,6 +50,7 @@
 
 namespace PDI {
 
+using std::make_unique;
 using std::unique_ptr;
 
 Expression::Expression(std::unique_ptr<Impl> impl)
@@ -101,31 +103,67 @@ Expression& Expression::operator= (Expression&& value) = default;
 
 Expression Expression::operator+ (const Expression& expr) const
 {
-	return unique_ptr<Expression::Impl>{new Expression::Impl::Operation(*this, Expression::Impl::Operation::Operator::PLUS, expr)};
+	Expression result(*this);
+	result += expr;
+	return result;
+}
+
+Expression& Expression::operator+= (const Expression& expr)
+{
+	m_impl = make_unique<Impl::Operation>(*this, Impl::Operation::Operator::PLUS, expr);
+	return *this;
 }
 
 Expression Expression::operator* (const Expression& expr) const
 {
-	return unique_ptr<Expression::Impl>{new Expression::Impl::Operation(*this, Expression::Impl::Operation::Operator::MULT, expr)};
-	;
+	Expression result(*this);
+	result *= expr;
+	return result;
+}
+
+Expression& Expression::operator*= (const Expression& expr)
+{
+	m_impl = make_unique<Impl::Operation>(*this, Impl::Operation::Operator::MULT, expr);
+	return *this;
 }
 
 Expression Expression::operator- (const Expression& expr) const
 {
-	return unique_ptr<Expression::Impl>{new Expression::Impl::Operation(*this, Expression::Impl::Operation::Operator::MINUS, expr)};
-	;
+	Expression result(*this);
+	result -= expr;
+	return result;
+}
+
+Expression& Expression::operator-= (const Expression& expr)
+{
+	m_impl = make_unique<Impl::Operation>(*this, Impl::Operation::Operator::MINUS, expr);
+	return *this;
 }
 
 Expression Expression::operator/ (const Expression& expr) const
 {
-	return unique_ptr<Expression::Impl>{new Expression::Impl::Operation(*this, Expression::Impl::Operation::Operator::DIV, expr)};
-	;
+	Expression result(*this);
+	result /= expr;
+	return result;
+}
+
+Expression& Expression::operator/= (const Expression& expr)
+{
+	m_impl = make_unique<Impl::Operation>(*this, Impl::Operation::Operator::DIV, expr);
+	return *this;
 }
 
 Expression Expression::operator% (const Expression& expr) const
 {
-	return unique_ptr<Expression::Impl>{new Expression::Impl::Operation(*this, Expression::Impl::Operation::Operator::MOD, expr)};
-	;
+	Expression result(*this);
+	result %= expr;
+	return result;
+}
+
+Expression& Expression::operator%= (const Expression& expr)
+{
+	m_impl = make_unique<Impl::Operation>(*this, Impl::Operation::Operator::MOD, expr);
+	return *this;
 }
 
 long Expression::to_long(Context& ctx) const

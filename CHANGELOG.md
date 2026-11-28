@@ -51,6 +51,9 @@ and this project adheres to
   directory it builds in, and a `--ctest-outdir <dir>` option to choose where
   it writes the JUnit test reports, part of
   [#895](https://github.com/pdidev/pdi/issues/895).
+* `PDI::Expression` supports the `+=`, `-=`, `*=`, `/=` and `%=` operators,
+  `a += b` behaving like `a = a + b`, as per
+  [#857](https://github.com/pdidev/pdi/issues/857)
 
 #### Changed
 * The conversion of a `PDI::Expression` to `bool` is now explicit: code that
