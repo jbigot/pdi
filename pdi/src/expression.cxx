@@ -30,6 +30,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "pdi/array_datatype.h"
@@ -54,6 +55,7 @@ namespace PDI {
 
 using std::make_unique;
 using std::string;
+using std::string_view;
 using std::unique_ptr;
 
 Expression::Expression(std::unique_ptr<Impl> impl)
@@ -70,6 +72,10 @@ Expression::Expression(const Expression& value)
 }
 
 Expression::Expression(Expression&& value) = default;
+
+Expression::Expression(string_view val_str)
+	: Expression{string(val_str).c_str()} // the parser reads a NUL-terminated string until #999 is fixed
+{}
 
 Expression::Expression(const char* val_str)
 	: m_impl{Impl::parse(val_str)}

@@ -30,6 +30,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -72,6 +73,15 @@ public:
 	 * \param[in] expr the expression to move
 	 */
 	Expression(Expression&& expr);
+
+	/** Builds (i.e. parse) an expression from a string
+	 *
+	 * The grammar of an expression is as follow:
+	 * \include docs/expression_grammar.in.txt
+	 *
+	 * \param[in] expr the string to parse
+	 */
+	Expression(std::string_view expr);
 
 	/** Builds (i.e. parse) an expression from a string
 	 *

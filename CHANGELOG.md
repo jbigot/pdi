@@ -54,6 +54,8 @@ and this project adheres to
 * `PDI::Expression(PDI::RAW_STRING, str)` builds an expression that is the
   string `str` as is, without parsing the $-expressions it holds, as per
   [#829](https://github.com/pdidev/pdi/issues/829).
+* `PDI::Expression` can be built from a `std::string_view`, part of
+  [#999](https://github.com/pdidev/pdi/issues/999).
 * `PDI::Expression` supports the `+=`, `-=`, `*=`, `/=` and `%=` operators,
   `a += b` behaving like `a = a + b`, as per
   [#857](https://github.com/pdidev/pdi/issues/857)
