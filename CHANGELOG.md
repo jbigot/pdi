@@ -66,9 +66,10 @@ and this project adheres to
   [#857](https://github.com/pdidev/pdi/issues/857)
 
 #### Changed
-* The conversion of a `PDI::Expression` to `bool` is now explicit, so that an
-  expression can be added to, or multiplied by, a number or a C string without
-  ambiguity, as per [#857](https://github.com/pdidev/pdi/issues/857)
+* The conversion of a `PDI::Expression` to `bool` is now explicit: code that
+  relied on the implicit conversion, as in `bool b = expr;`, must convert
+  explicitly, and an expression can now be combined with a number or a C
+  string, as in `expr + 1L`.
 
 #### Deprecated
 * The `TEST_DIR` and `CTEST_DIR` environment variables of

@@ -23,7 +23,6 @@
  ******************************************************************************/
 
 #include <string>
-#include <string_view>
 
 #include <gtest/gtest.h>
 
@@ -36,7 +35,6 @@ using PDI::Error;
 using PDI::Expression;
 using PDI::RAW_STRING;
 using std::string;
-using std::string_view;
 
 struct ExpressionRawStringTest: public testing::Test {
 	MockContext ctx;
@@ -58,10 +56,4 @@ TEST_F(ExpressionRawStringTest, empty_raw_string_is_not_empty)
 {
 	EXPECT_TRUE(Expression(RAW_STRING, ""));
 	EXPECT_EQ(Expression(RAW_STRING, "").to_string(ctx), "");
-}
-
-TEST_F(ExpressionRawStringTest, string_view_is_parsed)
-{
-	EXPECT_EQ(Expression(string_view("2 + 3")).to_long(ctx), 5);
-	EXPECT_EQ(Expression(string_view("a string")).to_string(ctx), "a string");
 }

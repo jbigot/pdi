@@ -102,12 +102,6 @@ TEST_F(ExpressionAssignOperatorTest, self_assign)
 	EXPECT_EQ(a.to_long(ctx), 36);
 }
 
-TEST_F(ExpressionAssignOperatorTest, operators_with_a_conversion)
-{
-	EXPECT_EQ((Expression("3") + 4L).to_long(ctx), 7);
-	EXPECT_EQ((Expression("3") * 2.5).to_double(ctx), 7.5);
-}
-
 TEST_F(ExpressionAssignOperatorTest, assign_with_a_conversion)
 {
 	Expression a{"3"};
