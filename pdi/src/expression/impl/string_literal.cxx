@@ -30,6 +30,7 @@
 #include <memory>
 #include <string>
 #include <unordered_set>
+#include <utility>
 
 #include "pdi/array_datatype.h"
 #include "pdi/context.h"
@@ -51,6 +52,12 @@ using std::make_shared;
 using std::string;
 using std::unique_ptr;
 using std::unordered_set;
+
+Expression::Impl::String_literal::String_literal() = default;
+
+Expression::Impl::String_literal::String_literal(string start)
+	: m_start(std::move(start))
+{}
 
 unique_ptr<Expression::Impl> Expression::Impl::String_literal::clone() const
 {

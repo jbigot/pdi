@@ -51,6 +51,9 @@ and this project adheres to
   directory it builds in, and a `--ctest-outdir <dir>` option to choose where
   it writes the JUnit test reports, part of
   [#895](https://github.com/pdidev/pdi/issues/895).
+* `PDI::Expression(PDI::RAW_STRING, str)` builds an expression that is the
+  string `str` as is, without parsing the $-expressions it holds, as per
+  [#829](https://github.com/pdidev/pdi/issues/829).
 
 #### Changed
 

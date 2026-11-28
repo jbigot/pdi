@@ -1,6 +1,7 @@
 /*******************************************************************************
  * Copyright (C) 2015-2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
  * Copyright (C) 2020 Institute of Bioorganic Chemistry Polish Academy of Science (PSNC)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,6 +30,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "pdi/array_datatype.h"
 #include "pdi/context.h"
@@ -44,11 +46,14 @@
 #include "expression/impl/int_literal.h"
 #include "expression/impl/operation.h"
 #include "expression/impl/reference_expression.h"
+#include "expression/impl/string_literal.h"
 
 #include "pdi/expression.h"
 
 namespace PDI {
 
+using std::make_unique;
+using std::string;
 using std::unique_ptr;
 
 Expression::Expression(std::unique_ptr<Impl> impl)
@@ -72,6 +77,10 @@ Expression::Expression(const char* val_str)
 
 Expression::Expression(const std::string& val_str)
 	: Expression{val_str.c_str()}
+{}
+
+Expression::Expression(Raw_string, string val_str)
+	: m_impl(make_unique<Impl::String_literal>(std::move(val_str)))
 {}
 
 Expression::Expression(long value)

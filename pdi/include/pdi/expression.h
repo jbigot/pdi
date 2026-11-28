@@ -1,6 +1,7 @@
 /*******************************************************************************
  * Copyright (C) 2015-2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
  * Copyright (C) 2020-2021 Institute of Bioorganic Chemistry Polish Academy of Science (PSNC)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -37,6 +38,13 @@
 #include <pdi/pdi_fwd.h>
 
 namespace PDI {
+
+struct Raw_string {
+	explicit constexpr Raw_string() = default;
+};
+
+/// The tag to select the Expression constructors that build a string without parsing it
+inline constexpr Raw_string RAW_STRING{};
 
 class PDI_EXPORT Expression
 {
@@ -82,6 +90,13 @@ public:
 	 * \param[in] expr the string to parse
 	 */
 	Expression(const std::string& expr);
+
+	/** Builds an expression from a string without evaluating any $-expression in it, as if they were all escaped
+	 *
+	 * \param[in] raw a tag to select this constructor
+	 * \param[in] expr the string to use as is
+	 */
+	Expression(Raw_string raw, std::string expr);
 
 	/** Builds an expression that represents an integer
 	 *
