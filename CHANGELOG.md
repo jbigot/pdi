@@ -51,6 +51,8 @@ and this project adheres to
   directory it builds in, and a `--ctest-outdir <dir>` option to choose where
   it writes the JUnit test reports, part of
   [#895](https://github.com/pdidev/pdi/issues/895).
+* `PDI::Expression` can be built from a `std::string_view`, part of
+  [#999](https://github.com/pdidev/pdi/issues/999).
 
 #### Changed
 

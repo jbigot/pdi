@@ -1,6 +1,7 @@
 /*******************************************************************************
  * Copyright (C) 2015-2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
  * Copyright (C) 2020-2021 Institute of Bioorganic Chemistry Polish Academy of Science (PSNC)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,6 +30,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -64,6 +66,15 @@ public:
 	 * \param[in] expr the expression to move
 	 */
 	Expression(Expression&& expr);
+
+	/** Builds (i.e. parse) an expression from a string
+	 *
+	 * The grammar of an expression is as follow:
+	 * \include docs/expression_grammar.in.txt
+	 *
+	 * \param[in] expr the string to parse
+	 */
+	Expression(std::string_view expr);
 
 	/** Builds (i.e. parse) an expression from a string
 	 *

@@ -1,6 +1,7 @@
 /*******************************************************************************
  * Copyright (C) 2015-2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
  * Copyright (C) 2020 Institute of Bioorganic Chemistry Polish Academy of Science (PSNC)
+ * Copyright (C) 2026 Julien Bigot <julien@julien-bigot.fr>
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,6 +30,8 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <string_view>
+using std::string;
 
 #include "pdi/array_datatype.h"
 #include "pdi/context.h"
@@ -49,6 +52,8 @@
 
 namespace PDI {
 
+using std::string;
+using std::string_view;
 using std::unique_ptr;
 
 Expression::Expression(std::unique_ptr<Impl> impl)
@@ -65,6 +70,10 @@ Expression::Expression(const Expression& value)
 }
 
 Expression::Expression(Expression&& value) = default;
+
+Expression::Expression(string_view val_str)
+	: Expression{string(val_str).c_str()} // the parser reads a NUL-terminated string until #999 is fixed
+{}
 
 Expression::Expression(const char* val_str)
 	: m_impl{Impl::parse(val_str)}
