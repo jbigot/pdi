@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+##############################################################################
+# Copyright (C) 2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
+#
+# All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+# * Redistributions of source code must retain the above copyright notice,
+#   this list of conditions and the following disclaimer.
+# * Redistributions in binary form must reproduce the above copyright notice,
+#   this list of conditions and the following disclaimer in the documentation
+#   and/or other materials provided with the distribution.
+# * Neither the names of CEA, nor the names of the contributors may be used to
+#   endorse or promote products derived from this software without specific
+#   prior written  permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+# ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+# LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+# POSSIBILITY OF SUCH DAMAGE.
+##############################################################################
+
+"""Sets up a clone of PDI for development, as `## Setting up a development build` in CONTRIBUTING.md says.
+
+It registers, in the configuration of the clone:
+* the clean filter that wraps the markdown files with bin/md_wrap whenever git reads them from the working tree (`git add` for example),
+* `merge.renormalize`, so that merges, rebases and cherry-picks wrap the three versions they compare first and wrapping alone never conflicts,
+* the merge driver of CHANGELOG.md, bin/changelog_merge.
+The attributes that enable them are repeated in .git/info/attributes, and both scripts are copied into the git directory, so that they also
+apply on a branch that predates them, when it merges a newer one.
+
+Usage:
+  setup_git           set up the clone, or update its setup; running it again changes nothing
+  setup_git --remove  undo it
+"""
+
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+ATTRIBUTES_BEGIN = '# BEGIN set by bin/setup_git, which replaces this block'
+ATTRIBUTES_END = '# END set by bin/setup_git'
+ATTRIBUTES = [
+    '*.md filter=mdwrap',
+    '/vendor/** -filter',
+    '/CHANGELOG.md merge=changelog',
+]
+SCRIPTS = ['md_wrap', 'changelog_merge']
+
+
+def git(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def script_command(interpreter, script, args):
+    """A shell command that runs `script` from the checked out bin/, or from its copy in the git directory when the branch has none"""
+    return (f'sh -c \'S=bin/{script}; [ -f "$S" ] || S="$(git rev-parse --git-common-dir)/pdi-tools/{script}"; exec {interpreter} "$S" "$@"\' '
+            f'{script} {args}')
+
+
+CONFIG = {
+    'filter.mdwrap.clean': script_command('sh', 'md_wrap', '--filter %f'),
+    'merge.renormalize': 'true',
+    'merge.changelog.driver': script_command(shlex.quote(sys.executable), 'changelog_merge', '%O %A %B %L %S %X %Y'),
+}
+
+
+def write_attributes(path, block):
+    lines = path.read_text().splitlines() if path.is_file() else []
+    if ATTRIBUTES_BEGIN in lines and ATTRIBUTES_END in lines:
+        begin, end = lines.index(ATTRIBUTES_BEGIN), lines.index(ATTRIBUTES_END)
+        lines[begin:end + 1] = []
+    lines += block
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(''.join(line + '\n' for line in lines))
+
+
+def main(args):
+    tools = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')) / 'pdi-tools'
+    attributes = Path(git('rev-parse', '--path-format=absolute', '--git-path', 'info/attributes'))
+    if args == ['--remove']:
+        for key in CONFIG:
+            subprocess.run(['git', 'config', '--unset', key], cwd=ROOT)
+        write_attributes(attributes, [])
+        shutil.rmtree(tools, ignore_errors=True)
+        return 0
+    if args:
+        print(__doc__, file=sys.stderr)
+        return 2
+    subprocess.run(['sh', ROOT / 'bin' / 'md_wrap', '--install'], check=True)
+    for script in SCRIPTS:
+        shutil.copy2(ROOT / 'bin' / script, tools / script)
+    for key, value in CONFIG.items():
+        git('config', key, value)
+    write_attributes(attributes, [ATTRIBUTES_BEGIN, *ATTRIBUTES, ATTRIBUTES_END])
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

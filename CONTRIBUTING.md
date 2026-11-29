@@ -66,6 +66,29 @@ cmake --build .build -j
 Anything that links PDI needs its runtime environment set up.
 Use the generated `pdirun` wrapper (`<install>/bin/pdirun <command>`) or source the generated `env.bash`.
 
+### Setting up your clone
+
+Run `./bin/setup_git` once in your clone, and again whenever you like:
+it changes nothing when everything is already set up.
+
+```bash
+./bin/setup_git
+```
+
+It downloads the pinned [mdslw](https://github.com/razziel89/mdslw) that `./bin/md_wrap` relies on, and registers in the configuration of your clone:
+* a filter that wraps the markdown files whenever git reads them from your working copy, with `git add` for example, so that what you commit follows `### Indentation and line length` whatever your editor did;
+* `merge.renormalize`, so that `git merge`, `rebase` and `cherry-pick` wrap the versions they compare before comparing them:
+  a change to a paragraph that was wrapped differently on the other side merges without conflicting;
+* the merge driver of `CHANGELOG.md`, described in `### Changelog`.
+
+The file you edit is left as you wrote it until git next writes it, when you pull or switch branches for example; `git diff` already shows it wrapped.
+The setup also covers branches older than these scripts:
+it repeats the attributes that enable them in `.git/info/attributes`, and keeps a copy of the scripts in the git directory for when the branch has none.
+`./bin/setup_git --remove` undoes it.
+
+None of this happens in a clone that was not set up, nor on GitHub:
+there, `./bin/md_wrap --apply` wraps the files, and the merge button of a pull request reports a conflict where a set up clone merges without one.
+
 ### Keeping your working copy clean
 
 Your `<build>` directory, your `CMakeUserPresets.json` and whatever your editor or other tools leave behind will show up as untracked files.
@@ -232,11 +255,7 @@ the released sections are history.
 A CI check, `bin/check_changelog [<base>]`, rejects a pull request that changes anything below `[Unreleased]`.
 
 Branches developed in parallel all append to the same lists, which conflicts on every merge.
-Register the merge driver of `CHANGELOG.md` once in your clone, and the entries a merged branch added go at the end of the same subsection instead:
-
-```sh
-git config merge.changelog.driver 'python3 bin/changelog_merge %O %A %B %L %S %X %Y'
-```
+Once `./bin/setup_git` has registered the merge driver of `CHANGELOG.md` in your clone, as `### Setting up your clone` says, the entries a merged branch added go at the end of the same subsection instead.
 
 It serves `git merge`, `rebase` and `cherry-pick`.
 Whenever the merged branch did more to `CHANGELOG.md` than add entries, the whole file gets the usual line-based merge, and conflicts as before.

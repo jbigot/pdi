@@ -50,8 +50,14 @@ die() {
 	exit 1
 }
 
+# The directory of the git directory where the tools are installed, where bin/setup_git copies this script too
 SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
-INSTALLED="$(git -C "$SELF_DIR" rev-parse --path-format=absolute --git-common-dir)/pdi-tools/mdslw-$MDSLW_VERSION/mdslw"
+if [ "$(basename "$SELF_DIR")" = pdi-tools ]; then
+	TOOLS="$SELF_DIR"
+else
+	TOOLS="$(git -C "$SELF_DIR" rev-parse --path-format=absolute --git-common-dir)/pdi-tools"
+fi
+INSTALLED="$TOOLS/mdslw-$MDSLW_VERSION/mdslw"
 
 sha256() {
 	{ sha256sum "$1" 2>/dev/null || shasum -a 256 "$1"; } | cut -d' ' -f1

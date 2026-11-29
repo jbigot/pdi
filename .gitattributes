@@ -1,2 +1,5 @@
-# merged by bin/changelog_merge, once registered, see "### Changelog" in CONTRIBUTING.md
+# wrapped by bin/md_wrap when added, and before merging, once bin/setup_git registered it, see "### Setting up your clone" in CONTRIBUTING.md
+*.md filter=mdwrap
+/vendor/** -filter
+# merged by bin/changelog_merge, once bin/setup_git registered it, see "### Changelog" in CONTRIBUTING.md
 CHANGELOG.md merge=changelog
