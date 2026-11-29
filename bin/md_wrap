@@ -1,0 +1,158 @@
+#!/bin/sh
+##############################################################################
+# Copyright (C) 2026 Commissariat a l'energie atomique et aux energies alternatives (CEA)
+#
+# All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+# * Redistributions of source code must retain the above copyright notice,
+#   this list of conditions and the following disclaimer.
+# * Redistributions in binary form must reproduce the above copyright notice,
+#   this list of conditions and the following disclaimer in the documentation
+#   and/or other materials provided with the distribution.
+# * Neither the names of CEA, nor the names of the contributors may be used to
+#   endorse or promote products derived from this software without specific
+#   prior written  permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+# ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+# LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+# INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+# CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+# ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+# POSSIBILITY OF SUCH DAMAGE.
+##############################################################################
+
+# Wraps the markdown files of PDI, one sentence per line, as `### Indentation and line length` in CONTRIBUTING.md says.
+#
+# The wrapping itself is done by mdslw (https://github.com/razziel89/mdslw), at the version pinned below.
+# mdslw knows markdown, not doxygen: a line that starts with a doxygen command (`\anchor`, `\include`, `\remark`, ...) or with an image is
+# therefore never joined to the lines around it.
+# For the image, this also works around an mdslw bug that drops the space before it.
+#
+# Usage:
+#   md_wrap [FILE...]            check the files (all the tracked markdown files outside vendor/ by default), exit 1 if any needs wrapping
+#   md_wrap --apply [FILE...]    wrap the files in place
+#   md_wrap --filter PATH        wrap stdin to stdout, PATH being the file it comes from: the git clean filter
+#   md_wrap --install            download the pinned mdslw for this platform into the git directory
+
+set -eu
+
+MDSLW_VERSION=0.18.0
+
+die() {
+	echo "md_wrap: $*" >&2
+	exit 1
+}
+
+SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
+INSTALLED="$(git -C "$SELF_DIR" rev-parse --path-format=absolute --git-common-dir)/pdi-tools/mdslw-$MDSLW_VERSION/mdslw"
+
+sha256() {
+	{ sha256sum "$1" 2>/dev/null || shasum -a 256 "$1"; } | cut -d' ' -f1
+}
+
+install() {
+	case "$(uname -s) $(uname -m)" in
+	"Linux x86_64") ASSET=mdslw_x86_64-unknown-linux-musl SHA256=ecd2cbbb78264fc12cb843e304f07a700be1e35a12a2201130a3c1ef71b8290a ;;
+	"Linux armv7l") ASSET=mdslw_armv7-unknown-linux-gnueabihf SHA256=a682154af80b468f72f969acd75402eecb2dd03b13ffa7e0027606612a113eed ;;
+	"Darwin arm64") ASSET=mdslw_aarch64-apple-darwin SHA256=2a51c043c7b6fbbd5b1672a1d48eb1e272e33137e4987ac40a150d997829ea90 ;;
+	"Darwin x86_64") ASSET=mdslw_x86_64-apple-darwin SHA256=c7d56449b7a9c0972159383f2e5a90add2ceb04b52a3d8a02120458cb2c4050b ;;
+	MINGW*" x86_64" | MSYS*" x86_64") ASSET=mdslw_x86_64-pc-windows-gnu.exe SHA256=b65304d0d5228cf193571f1b412909c60c79291430616998e77baf8406f019d4 ;;
+	*) die "no mdslw $MDSLW_VERSION binary for $(uname -s) $(uname -m), build it with
+  cargo install --git https://github.com/razziel89/mdslw --tag $MDSLW_VERSION --locked
+and point the MDSLW variable to it" ;;
+	esac
+	if [ -f "$INSTALLED" ] && [ "$(sha256 "$INSTALLED")" = "$SHA256" ]; then
+		return
+	fi
+	URL="https://github.com/razziel89/mdslw/releases/download/$MDSLW_VERSION/$ASSET"
+	mkdir -p "$(dirname "$INSTALLED")"
+	curl -fsSL -o "$INSTALLED.tmp" "$URL"
+	if [ "$(sha256 "$INSTALLED.tmp")" != "$SHA256" ]; then
+		rm -f "$INSTALLED.tmp"
+		die "$URL does not have the expected sha256 $SHA256"
+	fi
+	chmod 755 "$INSTALLED.tmp"
+	mv "$INSTALLED.tmp" "$INSTALLED"
+	echo "md_wrap: installed $INSTALLED"
+}
+
+find_mdslw() {
+	for MDSLW in "${MDSLW:-}" "$INSTALLED" "$(command -v mdslw || true)"; do
+		if [ -f "$MDSLW" ] && [ "$("$MDSLW" --version | sed 's/.* //')" = "$MDSLW_VERSION" ]; then
+			return
+		fi
+	done
+	die "mdslw $MDSLW_VERSION not found, run \`$0 --install\` or point MDSLW to it"
+}
+
+# An empty ignore region is a hard line break for mdslw: the lines before and after it are never joined
+IGNORE_START='<!-- mdslw-ignore-start -->'
+IGNORE_END='<!-- mdslw-ignore-end -->'
+
+# Wraps stdin to stdout, $1 being the file it comes from.
+# Every setting is given on the command line, and the MDSLW_* variables are unset, so that every clone wraps identically whatever
+# configuration its user has.
+wrap() {
+	awk -v sep="$IGNORE_START\n$IGNORE_END" '/^[[:space:]]*([\\@][a-z]|!\[)/ { print sep; print; print sep; next } { print }' \
+	| env $(env | sed -n 's/^\(MDSLW_[^=]*\)=.*/-u \1/p') "$MDSLW" --max-width 0 --end-markers '?!:.' --lang ac --suppressions 'No.' \
+		--ignores '' --case ignore --features keep-spaces-in-links,never-break-code-spans --upstream-command '' --mode format \
+		--stdin-filepath "$1" \
+	| awk -v start="$IGNORE_START" -v end="$IGNORE_END" '
+		pending { pending = 0; if ($0 == end) next; print start }
+		$0 == start { pending = 1; next }
+		{ print }
+		END { if (pending) print start }'
+}
+
+case "${1:-}" in
+--install)
+	install
+	exit
+	;;
+--filter)
+	[ $# -eq 2 ] || die "usage: $0 --filter PATH"
+	find_mdslw
+	wrap "$2"
+	exit
+	;;
+--apply)
+	APPLY=1
+	shift
+	;;
+-*)
+	sed -n '/^# Usage:/,/^$/s/^# \{0,1\}//p' "$0" >&2
+	exit 2
+	;;
+*) APPLY= ;;
+esac
+
+find_mdslw
+if [ $# -eq 0 ]; then
+	cd "$SELF_DIR/.."
+	set -- $(git ls-files -- '*.md' ':!:vendor/')
+fi
+WRAPPED="$(mktemp)"
+trap 'rm -f "$WRAPPED"' EXIT
+STATUS=0
+for FILE; do
+	wrap "$FILE" <"$FILE" >"$WRAPPED"
+	if cmp -s "$WRAPPED" "$FILE"; then
+		continue
+	elif [ -n "$APPLY" ]; then
+		cat "$WRAPPED" >"$FILE"
+	else
+		echo "$FILE is not wrapped" >&2
+		STATUS=1
+	fi
+done
+if [ $STATUS -ne 0 ]; then
+	echo "run \`$0 --apply\` to wrap them" >&2
+fi
+exit $STATUS

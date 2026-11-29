@@ -42,6 +42,11 @@ jobs:
     steps:
     - uses: actions/checkout@v6
     - run: exec ./bin/test_indent
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - run: ./bin/md_wrap --install && exec ./bin/md_wrap
   changelog:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

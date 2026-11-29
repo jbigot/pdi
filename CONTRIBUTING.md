@@ -109,6 +109,8 @@ Before submitting, check the formatting, which is the first thing CI verifies an
 ```bash
 ./bin/test_indent           # check
 ./bin/test_indent --apply   # reformat in place
+./bin/md_wrap               # check the markdown files
+./bin/md_wrap --apply       # wrap them in place
 ```
 
 `./bin/build_and_run_all_tests` reproduces a full CI run locally:
@@ -494,3 +496,7 @@ It limits source lines to 150 columns.
 
 Markdown files are not covered by `.clang-format`, their lines break at the end of a sentence, so that each sentence starts on a line of its own.
 This keeps diffs limited to the sentences that actually changed.
+
+`./bin/md_wrap` checks the markdown files outside `vendor/` against this rule and `./bin/md_wrap --apply` wraps them in place.
+It relies on a pinned version of [mdslw](https://github.com/razziel89/mdslw) that `./bin/md_wrap --install` downloads into the git directory.
+Run it rather than `mdslw` itself: it never joins a line that starts with a doxygen command (`\anchor`, `\include`, `\remark`, ...) to the lines around it.
