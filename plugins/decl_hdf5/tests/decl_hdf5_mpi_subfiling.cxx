@@ -24,6 +24,7 @@
 
 #include <mpi.h>
 #include <cstdlib>
+#include <hdf5.h>
 #include <pdi.h>
 
 #define IMX 50
@@ -82,6 +83,9 @@ plugins:
 
 int main(int argc, char* argv[])
 {
+#ifndef H5_HAVE_SUBFILING_VFD
+	return 0; // skipped: this HDF5 has no subfiling driver
+#endif
 	const int icst = -1; /// constants values in the ghost nodes
 	const double rcst = -1.01;
 
@@ -170,12 +174,10 @@ int main(int argc, char* argv[])
 	PC_tree_destroy(&conf);
 	MPI_Finalize();
 
-	if (!std::system("h5cc -showconfig | grep -q 'Subfiling VFD: ON' > /dev/null 2>&1")) {
-		if (std::system("grep \"subfile_count=4\" subfiling_reals.h5.subfile_*.config > /dev/null 2>&1")) {
-			return EXIT_FAILURE;
-		}
-		if (std::system("grep \"subfile_count=2\" subfiling_values.h5.subfile_*.config > /dev/null 2>&1")) {
-			return EXIT_FAILURE;
-		}
+	if (std::system("grep -qw \"subfile_count=4\" subfiling_reals.h5.subfile_*.config")) {
+		return EXIT_FAILURE;
+	}
+	if (std::system("grep -qw \"subfile_count=2\" subfiling_values.h5.subfile_*.config")) {
+		return EXIT_FAILURE;
 	}
 }
