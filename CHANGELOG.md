@@ -22,6 +22,9 @@ and this project adheres to
 #### Removed
 
 #### Fixed
+* Decl'HDF5 stops with an error when a file asks for `subfiling` and HDF5 lacks the subfiling
+  driver, unless its `policy` is `CONTINUE`, instead of silently writing a standard HDF5 file,
+  fixing [#890](https://github.com/pdidev/pdi/issues/890).
 * The source installation guide lists Doxygen, says that the distribution provides
   pybind11, and states that the `Devel` profile selects the `Debug` build type,
   as described in [#774](https://github.com/pdidev/pdi/issues/774).

@@ -287,27 +287,6 @@ vector<File_op> File_op::parse(Logger& logger, Context& ctx, PC_tree_t tree)
 	return result;
 }
 
-File_op::File_op(const File_op& other)
-	: m_collision_policy{other.m_collision_policy}
-	, m_file{other.m_file}
-	, m_event{other.m_event}
-	,
-#ifdef H5_HAVE_PARALLEL
-	m_communicator{other.m_communicator}
-#ifdef H5_HAVE_SUBFILING_VFD
-	, m_subfiling{other.m_subfiling}
-#endif
-	,
-#endif
-	m_dset_ops{other.m_dset_ops}
-	, m_attr_ops{other.m_attr_ops}
-	, m_dset_size_ops{other.m_dset_size_ops}
-{
-	for (auto&& dataset: other.m_datasets) {
-		m_datasets.emplace_back(dataset);
-	}
-}
-
 File_op::File_op(Expression&& file, Collision_policy collision_policy)
 	: m_collision_policy{collision_policy}
 	, m_file{std::move(file)}
