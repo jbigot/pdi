@@ -47,7 +47,6 @@
 #include "collision_policy.h"
 #include "dataset_explicit_type.h"
 #include "dataset_op.h"
-#include "subfiling.h"
 
 namespace decl_hdf5 {
 
@@ -56,6 +55,15 @@ namespace decl_hdf5 {
  */
 class File_op
 {
+	/** Enumeration of different strategy for selecting I/O Concentrator processes across MPI ranks.
+	 * N comes from the criteria, or from the HDF5 environment variable when there is none.
+	 */
+	enum class Ioc_select {
+		N_PER_NODE, ///< number of IOC == N * number of node
+		EVERY_NTH_RANK, ///< number of IOC == (total number of MPI ranks / N)
+		TOTAL ///< number of IOC == Total
+	};
+
 	/// What to do when file already exists (default = OVERWRITE)
 	Collision_policy m_collision_policy;
 
@@ -64,8 +72,6 @@ class File_op
 
 	/// a list of events that trigger this operation
 	std::vector<std::string> m_event;
-
-	Subfiling m_subfiling;
 
 #ifdef H5_HAVE_PARALLEL
 	/// a communicator for parallel HDF5 (null if no comm is specified)
@@ -83,6 +89,21 @@ class File_op
 
 	/// map of descriptors to datasets name to get their sizes
 	std::unordered_map<std::string, PDI::Expression> m_dset_size_ops;
+
+	/// The number of subfiling files
+	PDI::Expression m_sf_count = 0L;
+
+	/// The stripe size for subfiling
+	PDI::Expression m_sf_stripe_size = 0L;
+
+	/// What to do if the subfiling driver is not available? Should be either STOP or CONTINUE
+	PDI::Expression m_sf_policy = "STOP";
+
+	/// The strategy for selecting I/O Concentrator processes across MPI ranks.
+	Ioc_select m_sf_ioc_selection = Ioc_select::N_PER_NODE;
+
+	/// The N of the strategy, none to take it from the HDF5 environment variable
+	std::optional<PDI::Expression> m_sf_ioc_criteria;
 
 public:
 	/** Parse a "file" subtree to create one or multiple File_op's.
@@ -126,8 +147,6 @@ public:
 #ifdef H5_HAVE_PARALLEL
 	PDI::Expression communicator() const { return m_communicator; }
 #endif
-
-	Subfiling const & subfiling() const { return m_subfiling; }
 
 	/** Executes the requested operation.
 	 *

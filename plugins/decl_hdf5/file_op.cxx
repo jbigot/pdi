@@ -166,7 +166,59 @@ vector<File_op> File_op::parse(Logger& logger, Context& ctx, PC_tree_t tree)
 		} else if (key == "fletcher") {
 			fletcher = value;
 		} else if (key == "subfiling") {
-			template_op.m_subfiling = value;
+			if (PDI::is_scalar(value)) {
+				template_op.m_sf_count = PDI::to_string(value);
+			} else if (PDI::is_map(value)) {
+				PDI::each(value, [&](PC_tree_t key_tree, PC_tree_t value) {
+					string key = to_string(key_tree);
+					if (key == "policy") {
+						template_op.m_sf_policy = value;
+					} else if (key == "count") {
+						template_op.m_sf_count = value;
+					} else if (key == "stripe_size") {
+						template_op.m_sf_stripe_size = value;
+					} else if (key == "ioc_selection") {
+						if (PDI::is_map(value)) {
+							if (PDI::len(value) != 1) throw Spectree_error{value, "ioc_selection can only hold one value"};
+							string selection = to_string(PC_get(value, "{0}"));
+							if (selection == "EVERY_NTH_RANK") {
+								template_op.m_sf_ioc_selection = Ioc_select::EVERY_NTH_RANK;
+							} else if (selection == "TOTAL") {
+								template_op.m_sf_ioc_selection = Ioc_select::TOTAL;
+							} else if (selection == "N_PER_NODE") {
+								template_op.m_sf_ioc_selection = Ioc_select::N_PER_NODE;
+							} else {
+								throw Spectree_error{
+									value,
+									"Invalid map key in 'subfiling.ioc_selection'. Expected either 'EVERY_NTH_RANK', 'TOTAL' or 'N_PER_NODE'; got {}",
+									selection
+								};
+							}
+							template_op.m_sf_ioc_criteria = PC_get(value, "<0>");
+						} else if (PDI::is_scalar(value)) {
+							string selection = to_string(value);
+							if (selection == "ONE_PER_NODE") {
+								template_op.m_sf_ioc_selection = Ioc_select::N_PER_NODE;
+								template_op.m_sf_ioc_criteria = 1L;
+							} else if (selection == "N_PER_NODE") {
+								template_op.m_sf_ioc_selection = Ioc_select::N_PER_NODE;
+							} else if (selection == "EVERY_NTH_RANK") {
+								template_op.m_sf_ioc_selection = Ioc_select::EVERY_NTH_RANK;
+							} else if (selection == "TOTAL") {
+								template_op.m_sf_ioc_selection = Ioc_select::TOTAL;
+							} else {
+								throw Spectree_error{value, "Invalid scalar in 'subfiling.ioc_selection'. Expected either 'ONE_PER_NODE', 'N_PER_NODE', 'EVERY_NTH_RANK' or 'TOTAL'; got {}", selection};
+							}
+						} else {
+							throw Spectree_error{value, "Invalid configuration in 'subfiling.ioc_selection'. Expected either a map or a scalar."};
+						}
+					} else {
+						throw Spectree_error{key_tree, "Invalid configuration key in subfiling: `{}'", key};
+					}
+				});
+			} else {
+				throw Spectree_error{value, "subfiling node is not parsed correctly"};
+			}
 		} else if (key == "write") {
 			// will read in pass 2
 		} else if (key == "read") {
@@ -349,12 +401,12 @@ void File_op::execute(Logger& logger, Context& ctx)
 		use_mpio = true;
 		logger.debug("Opening `{}' file in parallel mode", filename);
 
-		if (auto subfiling_stripe_count = subfiling().count().to_long(ctx)) {
+		if (long subfiling_stripe_count = m_sf_count.to_long(ctx)) {
 #ifdef H5_HAVE_SUBFILING_VFD
 			int provided;
 			MPI_Query_thread(&provided);
 			if (provided < MPI_THREAD_MULTIPLE) {
-				string sf_policy_str = subfiling().policy().to_string(ctx);
+				string sf_policy_str = m_sf_policy.to_string(ctx);
 				if (sf_policy_str == "CONTINUE") {
 					subfiling_stripe_count = 0;
 					logger.warn(
@@ -371,9 +423,8 @@ void File_op::execute(Logger& logger, Context& ctx)
 				logger.info("HDF5 subfiling enabled for file {}", filename);
 				H5FD_subfiling_config_t subf_config;
 				if (0 > H5Pget_fapl_subfiling(file_lst, &subf_config)) handle_hdf5_err();
-
 				subf_config.shared_cfg.stripe_count = subfiling_stripe_count;
-				if (auto stripe_size = subfiling().stripe_size().to_long(ctx)) {
+				if (auto stripe_size = m_sf_stripe_size.to_long(ctx)) {
 					if (stripe_size > 0) {
 						subf_config.shared_cfg.stripe_size = stripe_size;
 					} else if (stripe_size < 0) {
@@ -384,15 +435,15 @@ void File_op::execute(Logger& logger, Context& ctx)
 				}
 
 				std::optional<long> ioc_criteria;
-				if (const auto& criteria = subfiling().ioc_criteria()) {
-					ioc_criteria = criteria->to_long(ctx);
+				if (m_sf_ioc_criteria) {
+					ioc_criteria = m_sf_ioc_criteria->to_long(ctx);
 					if (*ioc_criteria <= 0) {
 						throw System_error{"HDF5 subfiling IOC_selection criteria should be a positive integer."};
 					}
 				}
 
-				switch (subfiling().ioc_selection()) {
-				case Subfiling::Ioc_select::N_PER_NODE: {
+				switch (m_sf_ioc_selection) {
+				case Ioc_select::N_PER_NODE: {
 					subf_config.shared_cfg.ioc_selection = SELECT_IOC_ONE_PER_NODE;
 					if (ioc_criteria) {
 						sf_ioc_crit_env.set_env(std::nullopt); // unset the env var
@@ -402,7 +453,7 @@ void File_op::execute(Logger& logger, Context& ctx)
 						logger.debug("HDF5 subfiling ioc_selection set to 'N_PER_NODE', N from the environment.");
 					}
 				} break;
-				case Subfiling::Ioc_select::TOTAL: {
+				case Ioc_select::TOTAL: {
 					subf_config.shared_cfg.ioc_selection = SELECT_IOC_TOTAL;
 					if (ioc_criteria) {
 						int comm_size;
@@ -420,7 +471,7 @@ void File_op::execute(Logger& logger, Context& ctx)
 						logger.debug("HDF5 subfiling ioc_selection set to 'TOTAL', N from the environment.");
 					}
 				} break;
-				case Subfiling::Ioc_select::EVERY_NTH_RANK: {
+				case Ioc_select::EVERY_NTH_RANK: {
 					subf_config.shared_cfg.ioc_selection = SELECT_IOC_EVERY_NTH_RANK;
 					if (ioc_criteria) {
 						sf_ioc_crit_env.set_env(std::to_string(*ioc_criteria));
@@ -434,7 +485,7 @@ void File_op::execute(Logger& logger, Context& ctx)
 			}
 #else
 			{
-				string sf_policy_str = subfiling().policy().to_string(ctx);
+				string sf_policy_str = m_sf_policy.to_string(ctx);
 				if (sf_policy_str == "CONTINUE") {
 					logger.warn("Used HDF5 does not support subfiling. HDF5 subfiling is ignored");
 				} else if (sf_policy_str == "STOP") {
