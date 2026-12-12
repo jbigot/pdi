@@ -1,8 +1,7 @@
 # Installation of %PDI source distribution {#Source_installation}
 
 \warning
-The recommended approach to install %PDI is to use either the pre-compiled
-binary packages for Debian, Fedora and Ubuntu or Spack recipe, see 
+The recommended approach to install %PDI is to use either the pre-compiled binary packages for Debian, Fedora and Ubuntu or Spack recipe, see 
 \ref Installation "the main installation page".
 
 The %PDI source distribution includes:
@@ -13,25 +12,20 @@ The %PDI source distribution includes:
 
 ## Downloading PDI source distribution {#downloading_distribution}
 
-To download the sources, have a look at the list of all releases at 
-https://github.com/pdidev/pdi/releases/
+To download the sources, have a look at the list of all releases at https://github.com/pdidev/pdi/releases/
 
-For example, release 1.13.0 can be downloaded from
-https://github.com/pdidev/pdi/archive/refs/tags/1.13.0.tar.gz
+For example, release 1.13.0 can be downloaded from https://github.com/pdidev/pdi/archive/refs/tags/1.13.0.tar.gz
 
 ## Default installation {#default_installation}
 
 \attention
-The *default %PDI source distribution* consists in a subset of the %PDI source
-distribution considered stable enough for production use.
+The *default %PDI source distribution* consists in a subset of the %PDI source distribution considered stable enough for production use.
 
 Installing the default %PDI source distribution is fairly easy.
-Most dependencies are embedded in the distribution and the only required
-external dependencies are:
+Most dependencies are embedded in the distribution and the only required external dependencies are:
 * a POSIX compatible OS such as GNU/linux,
 * [cmake](https://cmake.org/) version 3.22 or above,
-* a C 17, C++ 20 and Fortran 18 compiler such as [gcc](https://gcc.gnu.org/) 11
-  or above,
+* a C 17, C++ 20 and Fortran 18 compiler such as [gcc](https://gcc.gnu.org/) 11 or above,
 * a [python](https://www.python.org/) interpreter, version 3.10 or above,
 * a [bash](https://www.gnu.org/software/bash/) interpreter,
 * a [MPI](https://www.mpi-forum.org/) 2 implementation such as
@@ -39,12 +33,9 @@ external dependencies are:
   - [mpich](https://www.mpich.org/) 4.0 or above.
 
 \attention
-This list of dependencies can be further reduced or extended by changing the
-set of features compiled.
+This list of dependencies can be further reduced or extended by changing the set of features compiled.
 
-For example, release 1.13.0 can be installed by following these instructions (but
-look for the latest release at
-https://github.com/pdidev/pdi/releases ):
+For example, release 1.13.0 can be installed by following these instructions (but look for the latest release at https://github.com/pdidev/pdi/releases ):
 
 ```bash
 wget https://github.com/pdidev/pdi/archive/refs/tags/1.13.0.tar.gz
@@ -56,16 +47,13 @@ make install   # compilation and installation
 ```
 
 \attention
-The `cmake` command must be followed by the path to the `pdi` directory, here
-`..` because we have just created and moved to the `build` subdirectory.
+The `cmake` command must be followed by the path to the `pdi` directory, here `..` because we have just created and moved to the `build` subdirectory.
 
 \attention
-The `-DCMAKE_INSTALL_PREFIX="${HOME}/.local/"` flag is used to specify where to
-install the distribution, flags are
+The `-DCMAKE_INSTALL_PREFIX="${HOME}/.local/"` flag is used to specify where to install the distribution, flags are
 \ref cmake_config "discussed in more detail below".
 
-If the default installation fails or if you need an installation better tailored
-to your needs, keep reading.
+If the default installation fails or if you need an installation better tailored to your needs, keep reading.
 
 ## Configuration {#cmake_config}
 
@@ -78,8 +66,7 @@ For example, the installation directory can be changed with the following comman
 cmake -DCMAKE_INSTALL_PREFIX=/home/user/ ..
 ```
 
-%PDI is only supported as a shared library, so `BUILD_SHARED_LIBS` is not a choice
-the distribution offers; every library it builds says so for itself.
+%PDI is only supported as a shared library, so `BUILD_SHARED_LIBS` is not a choice the distribution offers; every library it builds says so for itself.
 
 The following general flags are useful to configure the distribution as a whole.
 
@@ -115,14 +102,10 @@ The following flags define which features of the distribution to enable or not.
 
 
 The following flags define whether to:
-* use the preinstalled version of a dependency (`SYSTEM`), it will be looked for
-  in the system directories and those specified by the `CMAKE_PREFIX_PATH` list,
-* compile the version of the dependency provided in the distribution
-  (`EMBEDDED`),
+* use the preinstalled version of a dependency (`SYSTEM`), it will be looked for in the system directories and those specified by the `CMAKE_PREFIX_PATH` list,
+* compile the version of the dependency provided in the distribution (`EMBEDDED`),
 * compile another version of the dependency (the path to the source archive),
-* use the preinstalled version of a dependency if available and fallback on the
-  compilation of the version of the dependency provided in the distribution if
-  no preinstalled version is found.
+* use the preinstalled version of a dependency if available and fallback on the compilation of the version of the dependency provided in the distribution if no preinstalled version is found.
 
 |Flag           |Default   |Description|
 |:--------------|:---------|:----------|
@@ -134,33 +117,17 @@ The following flags define whether to:
 |`USE_spdlog`   |`AUTO`    |The [spdlog](https://github.com/gabime/spdlog) library.|
 |`USE_yaml`     |`AUTO`    |The [yaml](https://github.com/yaml/libyaml) library.|
 
-When looking for `SYSTEM` version of libraries, the standard CMake variables are
-adhered to, such as
-[`<PackageName>_ROOT`](https://cmake.org/cmake/help/latest/variable/PackageName_ROOT.html),
-or
-[`CMAKE_PREFIX_PATH`](https://cmake.org/cmake/help/latest/variable/CMAKE_PREFIX_PATH.html),
-and standard CMake environment variables such as
-[`<PackageName>_ROOT`](https://cmake.org/cmake/help/latest/envvar/PackageName_ROOT.html).
-The specific parameters of cmake find modules are also used for
-[`Doxygen`](https://cmake.org/cmake/help/latest/module/FindDoxygen.html),
-[`HDF5`](https://cmake.org/cmake/help/latest/module/FindHDF5.html),
-[`MPI`](https://cmake.org/cmake/help/latest/module/FindMPI.html),
-[`PkgConfig`](https://cmake.org/cmake/help/latest/module/FindPkgConfig.html),
-[`Python3`](https://cmake.org/cmake/help/latest/module/FindPython3.html), and
-[`Threads`](https://cmake.org/cmake/help/latest/module/FindThreads.html).
+When looking for `SYSTEM` version of libraries, the standard CMake variables are adhered to, such as [`<PackageName>_ROOT`](https://cmake.org/cmake/help/latest/variable/PackageName_ROOT.html), or [`CMAKE_PREFIX_PATH`](https://cmake.org/cmake/help/latest/variable/CMAKE_PREFIX_PATH.html), and standard CMake environment variables such as [`<PackageName>_ROOT`](https://cmake.org/cmake/help/latest/envvar/PackageName_ROOT.html).
+The specific parameters of cmake find modules are also used for [`Doxygen`](https://cmake.org/cmake/help/latest/module/FindDoxygen.html), [`HDF5`](https://cmake.org/cmake/help/latest/module/FindHDF5.html), [`MPI`](https://cmake.org/cmake/help/latest/module/FindMPI.html), [`PkgConfig`](https://cmake.org/cmake/help/latest/module/FindPkgConfig.html), [`Python3`](https://cmake.org/cmake/help/latest/module/FindPython3.html), and [`Threads`](https://cmake.org/cmake/help/latest/module/FindThreads.html).
 
-We also provide dedicated cmake find modules for `libyaml`, and `NetCDF` that
-can be configured with the following cmake variables:
+We also provide dedicated cmake find modules for `libyaml`, and `NetCDF` that can be configured with the following cmake variables:
 |Flag                    |Default                                 |Description|
 |:-----------------------|:---------------------------------------|:----------|
 |`NetCDF_CFGSCRIPT`      |`nc-config`                             |Path of the NetCDF configuration script used by the CFGSCRIPT discovery strategy.|
 |`NetCDF_FIND_STRATEGIES`|`\"CMAKE;CFGSCRIPT;PKGCONFIG;FALLBACK\"`|Ordered list of strategies used to locate a NetCDF installation.|
 
 
-The following flags define where to install %PDI, those prefixed with `CMAKE_`
-are provided and documented by the
-[GNUInstallDirs](https://cmake.org/cmake/help/v3.22/module/GNUInstallDirs.html)
-cmake module.
+The following flags define where to install %PDI, those prefixed with `CMAKE_` are provided and documented by the [GNUInstallDirs](https://cmake.org/cmake/help/v3.22/module/GNUInstallDirs.html) cmake module.
 
 |Flag                      |Default                                                                                |Description|
 |:-------------------------|:--------------------------------------------------------------------------------------|:----------|

@@ -13,4 +13,5 @@
 | \subpage trace_plugin "Trace"             | Generate a trace of what happens in %PDI data store        |
 | \subpage user_code_plugin "user-code"     | Call your own functions from the specification tree        |
 
-To learn how to create your own plugin see: \ref how_to_create_a_plugin "How to create a plugin"
+To learn how to create your own plugin see:
+\ref how_to_create_a_plugin "How to create a plugin"

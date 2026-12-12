@@ -2,7 +2,9 @@
 
 ## Plugin class {#plugin_class}
 
-Plugin is a class, that handles shared data and triggered events to perform an I/O operations. It is dynamically linked to the user program by PDI. Behavior of each plugin is defined by specification tree in plugins subtree.
+Plugin is a class, that handles shared data and triggered events to perform an I/O operations.
+It is dynamically linked to the user program by PDI.
+Behavior of each plugin is defined by specification tree in plugins subtree.
 
 ```yaml
 plugins:
@@ -11,8 +13,7 @@ plugins:
 ```
 The given example will load example plugin and pass its subtree to the plugin's constructor.
 
-The plugin has to inherit from PDI::Plugin and have a constructor with arguments
-PDI::Logger&, PDI::Context& and PC_tree_t.
+The plugin has to inherit from PDI::Plugin and have a constructor with arguments PDI::Logger&, PDI::Context& and PC_tree_t.
 It forwards the logger and the context to PDI::Plugin.
 
 ### Example plugin {#example_plugin}
@@ -245,7 +246,9 @@ PDI_PLUGIN(example)
 
 ### Step 1: Think what your plugin will be for. {#step_1}
 
-Simple checkpointing. Each data will be saved in separate file. User can check the status of all files at once and then recover the data.
+Simple checkpointing.
+Each data will be saved in separate file.
+User can check the status of all files at once and then recover the data.
 
 ### Step 2: Prepare your specification tree schema. {#step_2}
 ```yaml
@@ -259,9 +262,12 @@ plugins:
       some_data: /file_path/
     can_recover_all: can_recover_data
 ```
-/file_path/ is a path where to save and load from some_data. can_recover_data is a flag that indicates if the recover is possible.
+/file_path/ is a path where to save and load from some_data.
+can_recover_data is a flag that indicates if the recover is possible.
 
-The fastest way to learn is by examples. To show how to create a plugin, we will create "posix plugin". It won't do anything special, but give you a basic knowledge how to create one.
+The fastest way to learn is by examples.
+To show how to create a plugin, we will create "posix plugin".
+It won't do anything special, but give you a basic knowledge how to create one.
 
 ### Step 3: Write your plugin. {#step_3}
 Members and constructor:
@@ -407,22 +413,22 @@ public:
 ```
 
 ### Next steps {#plugin_compile}
-1. Compile: 
-g++ posix.cxx -o libpdi_posix_plugin.so -lpdi -shared -fPIC -std=c++11
+1. Compile:
+   g++ posix.cxx -o libpdi_posix_plugin.so -lpdi -shared -fPIC -std=c++11
 
-2. Copy created file to path where dynamic linker can find it. For example:
-sudo cp libpdi_posix_plugin.so /usr/local/lib/
+2. Copy created file to path where dynamic linker can find it.
+   For example:
+   sudo cp libpdi_posix_plugin.so /usr/local/lib/
 
 3. Configure dynamic linker run-time bindings:
-sudo ldconfig
+   sudo ldconfig
 
 4. Create program that uses posix plugin.
 
 5. Compile your test program:
-gcc example_use.cxx -o example_use -lpdi -lparaconf
+   gcc example_use.cxx -o example_use -lpdi -lparaconf
 
 6. Run your test program:
-./example_use
+   ./example_use
 
 You can see example of the program that uses this plugin on these [slides](https://docs.google.com/presentation/d/1jT416oALDkquBBgq_XkVrU48o4qx72wGHUPb4emXJw4).
-

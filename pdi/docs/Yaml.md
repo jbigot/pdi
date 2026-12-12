@@ -2,8 +2,7 @@
 
 ## YAML Format
 
-[YAML](https://en.wikipedia.org/wiki/YAML) is the format used to write %PDI
-specification tree.
+[YAML](https://en.wikipedia.org/wiki/YAML) is the format used to write %PDI specification tree.
 A YAML file is a text format file that represents a tree.
 
 For example, the following file:
@@ -27,11 +26,8 @@ This tree contains the following kinds of nodes:
 ### Scalar element
 
 A **scalar** is a leaf in the tree, represented as a string.
-Some forms of scalars can be interpreted as boolean, integer or floating-point
-valued.
-Simple examples of scalars include (see the
-[YAML specification](https://yaml.org/spec/1.2/spec.html#id2760844) for the
-complete syntax):
+Some forms of scalars can be interpreted as boolean, integer or floating-point valued.
+Simple examples of scalars include (see the [YAML specification](https://yaml.org/spec/1.2/spec.html#id2760844) for the complete syntax):
 * `"hello"`,
 * `world`,
 * `3`,
@@ -41,12 +37,10 @@ Scalars are represented in pink in the graphical representation.
 
 ### Sequence sub-tree
 
-A **sequence** is an ordered list of sub-nodes (that can themselves be scalars,
-sequences, mappings, ...).
-Two variants of the syntax are available for sequences (see the 
-[YAML specification](https://yaml.org/spec/1.2/spec.html#id2759963) for the
-complete syntax).
-* in-line sequence: `[1, 2, 3, hello, "world"]`
+A **sequence** is an ordered list of sub-nodes (that can themselves be scalars, sequences, mappings, ...).
+Two variants of the syntax are available for sequences (see the [YAML specification](https://yaml.org/spec/1.2/spec.html#id2759963) for the complete syntax).
+* in-line sequence:
+  `[1, 2, 3, hello, "world"]`
 * multi-line sequence:
 ```
 - 1
@@ -60,14 +54,11 @@ Sequences are represented in yellow in the graphical representation.
 
 ### Mapping sub-tree
 
-A **mapping** is an unordered list of key-value pairs (whose elements can
-themselves be scalars, sequences, mappings, ...).
-There can be no duplicates in the keys and the order in which the pairs are
-specified has no impact.
-Two variants of the syntax are available for mapping (see the 
-[YAML specification](https://yaml.org/spec/1.2/spec.html#id2759963) for the
-complete syntax).
-* in-line mapping: `{1: one, 2: "two", "three": 3}`
+A **mapping** is an unordered list of key-value pairs (whose elements can themselves be scalars, sequences, mappings, ...).
+There can be no duplicates in the keys and the order in which the pairs are specified has no impact.
+Two variants of the syntax are available for mapping (see the [YAML specification](https://yaml.org/spec/1.2/spec.html#id2759963) for the complete syntax).
+* in-line mapping:
+  `{1: one, 2: "two", "three": 3}`
 * multi-line mapping:
 ```
 1: one
@@ -79,22 +70,18 @@ Mapping are represented in blue in the graphical representation.
 
 ### YAML advanced elements
 
-In addition to the previous basic building blocks, YAML supports additional
-advanced elements.
+In addition to the previous basic building blocks, YAML supports additional advanced elements.
 These advanced elements build on the basic one to provide additional meaning.
 
 #### Ordered mapping sub-tree
 
-An **ordered mapping** is represented as a sequence of mappings containing a
-single key-value pair each.
+An **ordered mapping** is represented as a sequence of mappings containing a single key-value pair each.
 There can be no duplicates in the keys.
 The sub-nodes can be scalars, sequences or mappings.
-Unlike in a normal mapping, the order of elements in an ordered mapping is
-meaningful.
-Two variants of the syntax are available for ordered mapping (see the 
-[YAML specification](https://yaml.org/spec/1.2/spec.html#id2759963) for the
-complete syntax).
-* in-line ordered mapping: `[{1: one}, {2: "two"}, {"three": 3}]`
+Unlike in a normal mapping, the order of elements in an ordered mapping is meaningful.
+Two variants of the syntax are available for ordered mapping (see the [YAML specification](https://yaml.org/spec/1.2/spec.html#id2759963) for the complete syntax).
+* in-line ordered mapping:
+  `[{1: one}, {2: "two"}, {"three": 3}]`
 * multi-line ordered mapping:
 ```
 - 1: one
@@ -104,9 +91,7 @@ complete syntax).
 
 ## YAML Parsing with Paraconf
 
-The PDI_init function gets as parameter a tree with `include`, `logging`,
-`types`, `metadata`, `data`, `plugin_path`, and `plugins` keys defined in its
-root.
+The PDI_init function gets as parameter a tree with `include`, `logging`, `types`, `metadata`, `data`, `plugin_path`, and `plugins` keys defined in its root.
 
 ```yaml
 metadata:
@@ -134,8 +119,7 @@ call PC_parse_path("example.yaml", yaml_tree)
 call PDI_init(yaml_tree)
 ```
 
-If one wants to store additional information unrelated to %PDI in the same
-file, it is possible to pass only the subtree to %PDI:
+If one wants to store additional information unrelated to %PDI in the same file, it is possible to pass only the subtree to %PDI:
 ```yaml
 duration: 0.75
 size: [64, 64]

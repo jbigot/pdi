@@ -1,28 +1,26 @@
 # The user-code plugin {#user_code_plugin}
 
-The `user-code` plugin calls user-defined functions when a given event is
-emitted, or when some data becomes available.
+The `user-code` plugin calls user-defined functions when a given event is emitted, or when some data becomes available.
 
 ## Important notes {#important_notes_node}
 
-* Make sure to compile your program with the `-Wl,--export-dynamic` or `-rdynamic`
-  flag (in CMake, set the `ENABLE_EXPORTS` property to `TRUE` with the
-  `set_target_properties` command), so that its symbols are exported.
-* Make sure to use the proper access rights in the calls to \ref PDI_access of your
-  functions (`PDI_IN` for reading, `PDI_OUT` for writing, `PDI_INOUT` for both).
-* Aliases make it possible to pass different data to a function without
-  recompiling the code.
+* Make sure to compile your program with the `-Wl,--export-dynamic` or `-rdynamic` flag (in CMake, set the `ENABLE_EXPORTS` property to `TRUE` with the `set_target_properties` command), so that its symbols are exported.
+* Make sure to use the proper access rights in the calls to \ref PDI_access of your functions (`PDI_IN` for reading, `PDI_OUT` for writing, `PDI_INOUT` for both).
+* Aliases make it possible to pass different data to a function without recompiling the code.
 
 ## Dependencies between the code and the specification tree {#dependencies_node}
 
-For the `user-code` plugin to work properly, the application code and the specification tree must follow
-several conventions.
+For the `user-code` plugin to work properly, the application code and the specification tree must follow several conventions.
 
-First, each function name in specification tree must be a valid function name (watch out for [name mangling](https://en.wikipedia.org/wiki/Name_mangling)). Please do not use any PDI yaml key for the function name. (e.g., `when`, `file`, etc.)
+First, each function name in specification tree must be a valid function name (watch out for [name mangling](https://en.wikipedia.org/wiki/Name_mangling)).
+Please do not use any PDI yaml key for the function name.
+(e.g., `when`, `file`, etc.)
 
-Second, these functions **cannot** take any argument or return any value (*i.e.* their type must be `void(void)`). Use aliases to pass input and output variables instead.
+Second, these functions **cannot** take any argument or return any value (*i.e.* their type must be `void(void)`).
+Use aliases to pass input and output variables instead.
 
-Third, the symbols of the functions **must** be exported, for the `user-code` plugin to find them. To do so, compile your program as described in \ref important_notes_node.
+Third, the symbols of the functions **must** be exported, for the `user-code` plugin to find them.
+To do so, compile your program as described in \ref important_notes_node.
 
 ## Use examples {#use_examples_node}
 
@@ -30,8 +28,7 @@ This section shows simple examples of the use of the `user-code` plugin.
 
 ### Hello world! {#hello_world_node}
 
-First, we call a simple function, without any alias, to print "Hello world!"
-on the "print" event.
+First, we call a simple function, without any alias, to print "Hello world!" on the "print" event.
 
 hello_world.c:
 ```C
@@ -121,8 +118,7 @@ I've got number 42.
 
 ```
 
-We can simplify this example by using `on_data` to print the value of `number`
-when it is shared with %PDI.
+We can simplify this example by using `on_data` to print the value of `number` when it is shared with %PDI.
 
 print_number.c:
 ```C
@@ -170,9 +166,8 @@ I've got number 42.
 
 ### Handling output {#handling_output_node}
 
-Output handling is very similar to input handling, the only
-difference being the access rights. In this example, we call the
-`add_ten` function when `number` is shared with %PDI.
+Output handling is very similar to input handling, the only difference being the access rights.
+In this example, we call the `add_ten` function when `number` is shared with %PDI.
 Since `add_ten` both reads and writes its input, it accesses it with `PDI_INOUT`.
 
 adding_to_number.c:
@@ -224,8 +219,8 @@ After expose, number = 52.
 
 ### Multiple input/output data {#multiple_inout_data_node}
 
-In this example, we pass several data to the function. It adds
-and multiplies two given numbers, and returns the results, on the "calculate" event.
+In this example, we pass several data to the function.
+It adds and multiplies two given numbers, and returns the results, on the "calculate" event.
 
 calculate.c:
 ```C
@@ -298,8 +293,7 @@ The root of `user-code` plugin is a dictionary that contains the following keys:
 |`"on_event"` (*optional*)|a \ref on_event_node   |
 |`".*"`       (*optional*)| *anything*            |
 
-* the `on_data` key specifies the list of descriptors that, when they become available, 
-will cause the specified functions to be called,
+* the `on_data` key specifies the list of descriptors that, when they become available, will cause the specified functions to be called,
 * the `on_event` key specifies the list of events on which to call the specified functions,
 * additional keys are ignored.
 
@@ -327,7 +321,8 @@ plugins:
                 fun3: {out: $desc2}
 ```
 
-In this exmaple, `fun2` and `fun3` will be executed when `my_data` is shared to PDI. However, `fun1` will only be executed when `my_data` is shared and also `$cond>1`.
+In this exmaple, `fun2` and `fun3` will be executed when `my_data` is shared to PDI.
+However, `fun1` will only be executed when `my_data` is shared and also `$cond>1`.
 
 ### on_event {#on_event_node}
 
@@ -353,7 +348,8 @@ plugins:
                 fun3: {out: $desc2}
 ```
 
-In this exmaple, `fun2` and `fun3` will be executed when `my_event` is issued. However, `fun1` will only be executed when `my_evnet` is issued and also `$cond>1`.
+In this exmaple, `fun2` and `fun3` will be executed when `my_event` is issued.
+However, `fun1` will only be executed when `my_evnet` is issued and also `$cond>1`.
 
 ### function_list {#function_list_node}
 
@@ -364,7 +360,8 @@ A \ref function_list_node is a dictionary that contains the following keys:
 |`".*"` (*optional*)|a \ref function_param_list_node|
 
 * each key identifies the name of a function, which will be called on specified event or data,
-* **NOTE**: these functions **can not** take any arguments or return any value (i.e. their type must be `void(void)`).
+* **NOTE**:
+  these functions **can not** take any arguments or return any value (i.e. their type must be `void(void)`).
 
 ### function_param_list {#function_param_list_node}
 

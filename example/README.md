@@ -1,21 +1,14 @@
 # %PDI examples {#PDI_example}
 
-The example is made of a single source file (one version in each supported
-programming language), this file loads its configuration and %PDI specification
-tree from a \ref YAML file specified on the command line.
-Just by replacing the configuration file, the example program will use different
-%PDI plugins, different libraries and different I/O operations.
+The example is made of a single source file (one version in each supported programming language), this file loads its configuration and %PDI specification tree from a \ref YAML file specified on the command line.
+Just by replacing the configuration file, the example program will use different %PDI plugins, different libraries and different I/O operations.
 
-The example implements implements a simple
-[Heat equation](https://en.wikipedia.org/wiki/Heat_equation) solver using an
-explicit forward finite difference scheme parallelized with MPI in 2 dimensions.
+The example implements implements a simple [Heat equation](https://en.wikipedia.org/wiki/Heat_equation) solver using an explicit forward finite difference scheme parallelized with MPI in 2 dimensions.
 
 ## Code algorithm {#heat_algorithm}
 
 The data is stored in a 2D array in which each point represents the temperature.
-In every iteration, the value at the next iteration of each cell is computed by
-applying a cross stencil using the values of the cell and of its neighbours
-(top, bottom, left and right) at the current iteration:
+In every iteration, the value at the next iteration of each cell is computed by applying a cross stencil using the values of the cell and of its neighbours (top, bottom, left and right) at the current iteration:
 
 ```C
 data[i][j] = 0.500 * data[i][j]
@@ -25,22 +18,22 @@ data[i][j] = 0.500 * data[i][j]
            + 0.125 * data[i][j+1];
 ```
 
-In order not to override the cells while processing we use two arrays to store
-the values, one for the current iteration (`cur` in the code) and one for the
-next iteration (`next` in the code).
+In order not to override the cells while processing we use two arrays to store the values, one for the current iteration (`cur` in the code) and one for the next iteration (`next` in the code).
 These computations are written in the `iter` function.
 
 This code is parallelized with MPI .
 Let's split that matrix by MPI processes.
 Each process will compute part of global matrix.
 
-For example: matrix 16 x 16 integers and 16 MPI processes gives submatrices of 4 x 4 integers for every process.
-We have to add to our global matrix one row above and below, column to the left and right to be able to compute border cells. In our example row on the top has some value (”x”) bigger than 0 (representing source of heat):
+For example:
+matrix 16 x 16 integers and 16 MPI processes gives submatrices of 4 x 4 integers for every process.
+We have to add to our global matrix one row above and below, column to the left and right to be able to compute border cells.
+In our example row on the top has some value (”x”) bigger than 0 (representing source of heat):
 
 \image html heat_global_matrix.jpg
 
-MPI processes need to exchange information about their local matrix border cells 
-(communicate with neighbours to exchange row/column of matrix). Each MPI process will have a local matrix:
+MPI processes need to exchange information about their local matrix border cells (communicate with neighbours to exchange row/column of matrix).
+Each MPI process will have a local matrix:
 
 \image html heat_local_matrix.jpg
 
@@ -49,8 +42,7 @@ All the communications instructions are written in `exchange` function.
 ## PDI integration {#pdi_integration}
 
 Now, when we know the algorithm, we can focus on analysing `decl_hdf5.yaml` specification tree.
- Fisrt 3 maps defined will not
-be seen to %PDI:
+Fisrt 3 maps defined will not be seen to %PDI:
 ```yaml
 duration: 0.75
 datasize: [60, 12]
@@ -97,7 +89,8 @@ int dsize[2];
 PC_int(PC_get(conf, ".datasize[0]"), &longval); dsize[0] = longval;
 PC_int(PC_get(conf, ".datasize[1]"), &longval); dsize[1] = longval;
 ```
-Here we are reading global matrix size from specification tree. Similar with parallelism and duration.
+Here we are reading global matrix size from specification tree.
+Similar with parallelism and duration.
 
 After calculating the local matrix sizes and coordinates, we expose them:
 ```C
@@ -116,4 +109,5 @@ PDI_multi_expose("newiter",
 Above instruction will share `iter` and `main_field`, call `newiter` event and then reclaim `main_field` and `iter`.
 This is the place when plugins will read/write our data.
 
-We have covered the logic behind the %PDI example. Now you can start the \ref Hands_on.
+We have covered the logic behind the %PDI example.
+Now you can start the \ref Hands_on.

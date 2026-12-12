@@ -1,15 +1,17 @@
 # JSON plugin {#JSON_plugin}
 
-**WARNING** This documentation is a work in progress and does not
-reflect the full potential of the JSON plugin.
+**WARNING** This documentation is a work in progress and does not reflect the full potential of the JSON plugin.
 
 The JSON plugin exports data in valid JSON, which can then be turned into custom formats (\ref json_custom_format).
 
 It can write several variables to the same file, each as soon as it is available.
 
-It supports not only the basic datatypes (scalars, arrays, records, tuples and pointers), but also their nested combinations: multi-level arrays, multi-level records, and any mixture of the supported types at any level of nesting. Not all combinations are fully tested, however.
+It supports not only the basic datatypes (scalars, arrays, records, tuples and pointers), but also their nested combinations:
+multi-level arrays, multi-level records, and any mixture of the supported types at any level of nesting.
+Not all combinations are fully tested, however.
 
-Thanks to its incremental writing, the file is valid JSON at all times, even if the simulation crashes before PDI is finalized. **Warning:** this increases the disk bandwidth used, and may not suit a performance-sensitive context.
+Thanks to its incremental writing, the file is valid JSON at all times, even if the simulation crashes before PDI is finalized.
+**Warning:** this increases the disk bandwidth used, and may not suit a performance-sensitive context.
 <!-- You might then want to consider using the `xxxxx` option to use the open file once behavior, instead of rewriting at each call. This would cause invalid JSON if simulation crashes or PDI's finalization is not called. But then you are using JSON anyways ... -->
 
 Conditionnal writing is supported.
@@ -49,12 +51,14 @@ plugins:
       write: [data1, data2, ...]
 ```
 
-Note : By default, if the key "when" is not specified, a true condition is set so that the variable is written every time PDI is granted read permission.
+Note :
+By default, if the key "when" is not specified, a true condition is set so that the variable is written every time PDI is granted read permission.
 Examples of those two syntax are given in `example/json.yml`.
 
 ## Installing and testing the JSON plugin {#json_test_plugin}
 The JSON plugin relies on the [nlohmann/json](https://github.com/nlohmann/json) library to output data to JSON format.
-The json library is included in the PDI repo as a submodule. To get the source code of this external library, one needs to do, from the root of PDI:
+The json library is included in the PDI repo as a submodule.
+To get the source code of this external library, one needs to do, from the root of PDI:
 ```bash
 git submodule init
 git submodule update
@@ -164,7 +168,8 @@ If we run this code as is, the following JSON file would get generated.
 ]
 ```
 
-We can use this output json file to generate our custom format. For example, we can rely on [mustache](https://mustache.github.io/) to do so.
+We can use this output json file to generate our custom format.
+For example, we can rely on [mustache](https://mustache.github.io/) to do so.
 
 ### Mustache code
 <!-- \image html json_mustache_light.png width=800px -->
@@ -178,13 +183,15 @@ Mesh configuration was of {{mesh_config.dimensions}} dimensions and {{mesh_confi
 {{/temperature_datal}}
 ```
 
-Finally, let's print it! We run the JSON to mustache converter...
+Finally, let's print it!
+We run the JSON to mustache converter...
 
 ```bash
 vendor/mustach/mustach data.json format.mstch
 ```
 
-... and get the following result!
+...
+and get the following result!
 
 <!-- \image html json_mustache_output_light.png width=800px -->
 

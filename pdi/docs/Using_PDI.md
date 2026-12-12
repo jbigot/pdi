@@ -1,7 +1,6 @@
 # %PDI usage {#PDI_usage}
 
-After \ref Installation step, %PDI must be used in the application, that
-is written either in C/C++, Fortran or Pyhton.
+After \ref Installation step, %PDI must be used in the application, that is written either in C/C++, Fortran or Pyhton.
 
 ## Preparing the environment {#preparing_the_environment}
 
@@ -64,7 +63,8 @@ Every used plugin in application needs to be found by %PDI.
 %PDI will search for plugins in 4 steps (it will use the first plugin found):
 
 1. `PDI_PLUGIN_PATH` environment variable that is colon separated list with paths,
-2. `plugin_path` subtree in specification tree: \ref plugin_path_map_node,
+2. `plugin_path` subtree in specification tree:
+   \ref plugin_path_map_node,
 3. the directory relative to the installation of %PDI shared library `libpdi.so`,
 4. `LD_LIBRARY_PATH` environment variable that is colon separated list.
 
@@ -78,9 +78,10 @@ The recommandation is to copy the `mock_pdi` dirctory into your own application 
 As of now, only the C component of %PDI is provided by the mock %PDI.
 We do not provide any way to mock the Fortran or Python API of %PDI yet.
 
-There are two ways the mock %PDI can be used: "SubdirMock" and "MockFind".
+There are two ways the mock %PDI can be used:
+"SubdirMock" and "MockFind".
 1. The recommended way is to use "SubdirMock", as it is more robust and will also support working without Paraconf if that's an option for you.
-However, "SubdirMock" requires you to modify your root `CMakeLists.txt`.
+   However, "SubdirMock" requires you to modify your root `CMakeLists.txt`.
 2. The "MockFind" approach is less robust, and only mocks %PDI so other libraries such as Paraconf remain required even if they were used for %PDI only, but it is non-invasive and requires zero modification to your project.
 
 ### The recommended way: "SubdirMock" {#SubdirMock}
@@ -145,7 +146,7 @@ You will therefore have to `#ifdef` out any use you make of Paraconf in your cod
 The two uses you most definitely make in your code are
 1. the one to include Paraconf, and
 2. the one to provide the `PC_tree_t` to %PDI.
-These should be `#ifdef`ed out.
+   These should be `#ifdef`ed out.
 
 ```C
 #ifndef WITHOUT_PARACONF

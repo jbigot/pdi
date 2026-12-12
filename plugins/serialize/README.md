@@ -1,14 +1,14 @@
 # Serialize plugin {#serialize_plugin}
 
-The Serialize plugin serializes shared data: it converts all sparse arrays to dense
-ones, and dereferences all pointers.
+The Serialize plugin serializes shared data:
+it converts all sparse arrays to dense ones, and dereferences all pointers.
 
 The serialized data is shared as long as the user data is shared.
 
 1. When the data is shared with `PDI_OUT`, the plugin serializes it and shares the serialized data on `PDI_share`.
-2. When the data is shared with `PDI_IN`, the plugin deserializes it on `PDI_reclaim`
-(so that another plugin has had the time to write the serialized data, on an event for example).
-3. When the data is shared with `PDI_INOUT`, the plugin does both: step 1 on `PDI_share`, and step 2 on `PDI_reclaim`.
+2. When the data is shared with `PDI_IN`, the plugin deserializes it on `PDI_reclaim` (so that another plugin has had the time to write the serialized data, on an event for example).
+3. When the data is shared with `PDI_INOUT`, the plugin does both:
+   step 1 on `PDI_share`, and step 2 on `PDI_reclaim`.
 
 ## Configuration grammar {#serialize_configuration}
 

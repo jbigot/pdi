@@ -4,10 +4,14 @@ The Set_value plugin sets the values of data and metadata from the YAML file.
 
 It can:
 
-1. share data: allocate new data, with the given values, and share it,
-2. release data: release data it shared,
-3. expose data: allocate new data, with the given values, and expose it,
-4. set data: give new values to data that is already shared,
+1. share data:
+   allocate new data, with the given values, and share it,
+2. release data:
+   release data it shared,
+3. expose data:
+   allocate new data, with the given values, and expose it,
+4. set data:
+   give new values to data that is already shared,
 5. emit an event.
 
 ## Configuration grammar {#set_value_configuration}
@@ -42,7 +46,7 @@ plugins:
 ### on_event {#on_event_map_node}
 
 Specifies a map of events that will trigger the values set.
-`on_event`  is a map with event name as a key and \ref value_operation list as map value.
+`on_event` is a map with event name as a key and \ref value_operation list as map value.
 
 |key|value|
 |:--|:----|
@@ -69,7 +73,7 @@ plugins:
 ### on_data {#on_data_map_node}
 
 Specifies a map of data that on share will trigger the values set.
-`on_data`  is a map with data/metadata name as a key and \ref value_operation as map value.
+`on_data` is a map with data/metadata name as a key and \ref value_operation as map value.
 
 |key|value|
 |:--|:----|
@@ -114,8 +118,7 @@ plugins:
 ```
 
 ### value operation {#value_operation}
-A value operation is specified as a key-value pair (a **mapping** whose content
-is a single key-value pair).
+A value operation is specified as a key-value pair (a **mapping** whose content is a single key-value pair).
 It defines an operation to execute inside a \ref value_list.
 
 |key|value|
@@ -139,8 +142,9 @@ Is a list of the
 - \ref array_value,
 - \ref record_value  
 
-as elements. The order of the elements is important. The descriptors will
-be set in the same order as given in the yaml file.
+as elements.
+The order of the elements is important.
+The descriptors will be set in the same order as given in the yaml file.
 
 ### scalar value {#scalar_value}
 
@@ -182,8 +186,8 @@ plugins:
 
 ### record value {#record_value}
 Is a map of descriptor name as a key, and a list of members to set as a value.
-Each member consist of an inner `value_list`. The order of the members is unrestricted,
-but the plugin will set the values to the members in the same order.
+Each member consist of an inner `value_list`.
+The order of the members is unrestricted, but the plugin will set the values to the members in the same order.
 
 |key|value|
 |:--|:----|
@@ -261,8 +265,7 @@ plugins:
 
 ## Using old values to set new ones {#old_to_new}
 ### Incrementing a value {#increment}
-The new values can be computed from the old ones, even those of the data being set, for example to
-increment a scalar.
+The new values can be computed from the old ones, even those of the data being set, for example to increment a scalar.
 
 ```yaml
 data:
@@ -289,8 +292,8 @@ plugins:
 After the `init` and `increment` events, `value_int` equals 1, and `int_array` [2, 3, 4].
 
 ### Getting the old value {#increment_in_array}
-The new value of a data is only set once all its elements are evaluated. So when an element of an
-array depends on another element of the same array, it gets the old value of that element:
+The new value of a data is only set once all its elements are evaluated.
+So when an element of an array depends on another element of the same array, it gets the old value of that element:
 
 ```yaml
 metadata:
@@ -308,8 +311,7 @@ plugins:
         - expose:
           - int_array: ["$int_array[0] + 1", "$int_array[0] + 1", "$int_array[1] + 1"]
 ```
-After the `init` and `increment` events, all the elements of `int_array` equal `1`,
-because `int_array[0]` is only updated once all the elements are evaluated.
+After the `init` and `increment` events, all the elements of `int_array` equal `1`, because `int_array[0]` is only updated once all the elements are evaluated.
 
 ### Getting the new value {#update_array_after_scalar}
 
@@ -332,5 +334,5 @@ plugins:
           - int_scalar: $int_scalar+1
           - int_array: ["$int_scalar", "$int_scalar", "$int_scalar"]
 ```
-After the `init` and `increment` events, all the elements of `int_array` equal `1`,
-because the data of a value list are set in order: `int_scalar` has its new value when `int_array` is evaluated.
+After the `init` and `increment` events, all the elements of `int_array` equal `1`, because the data of a value list are set in order:
+`int_scalar` has its new value when `int_array` is evaluated.

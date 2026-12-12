@@ -64,7 +64,8 @@ plugins:
 
 \warning Feature not tested yet
 
-Enables parallel NetCDF input/output. Defines communicator to use on read/write (all processes must have the same communicator and filename).
+Enables parallel NetCDF input/output.
+Defines communicator to use on read/write (all processes must have the same communicator and filename).
 
 |key           |value                            |
 |:-------------|:--------------------------------|
@@ -80,8 +81,8 @@ plugins:
 
 ### on_event subtree {#decl_netcdf_on_event}
 
-Defines on which events the plugin reads/writes data from/to NetCDF file. The value can be either single event
-name or the array of events names (both examples presented below). 
+Defines on which events the plugin reads/writes data from/to NetCDF file.
+The value can be either single event name or the array of events names (both examples presented below). 
 
 |key       |value                                              |
 |:---------|:--------------------------------------------------|
@@ -120,9 +121,11 @@ plugins:
 
 ### groups subtree {#decl_netcdf_groups}
 
-Defines groups in the NetCDF file. Mainly used to read/write attributes values of the groups.
+Defines groups in the NetCDF file.
+Mainly used to read/write attributes values of the groups.
 
-If group won't have any attributes, this subtree can be omitted. Decl'NetCDF plugin will create group by default for every variable.
+If group won't have any attributes, this subtree can be omitted.
+Decl'NetCDF plugin will create group by default for every variable.
 
 |key     |value                               |
 |:-------|:-----------------------------------|
@@ -171,15 +174,19 @@ plugins:
 
 ### variables subtree {#decl_netcdf_variables}
 
-Defines variables in the NetCDF file. Mainly used to define dimensions names and read/write attributes of the variable.
+Defines variables in the NetCDF file.
+Mainly used to define dimensions names and read/write attributes of the variable.
 
 1. If no dimensions names are defined, the plugin will give them arbitrary names.
 
-2. If the data type of variable differs from the one in descriptor this subtree is mandatory. It also allows to define `UNLIMITED` dimension (size of dimension must be then set to `0`).
+2. If the data type of variable differs from the one in descriptor this subtree is mandatory.
+   It also allows to define `UNLIMITED` dimension (size of dimension must be then set to `0`).
 
-3. If the variable is in group it has to be define in the variable name (`/` group notation: `group_name/varaibale_name`)
+3. If the variable is in group it has to be define in the variable name (`/` group notation:
+   `group_name/varaibale_name`)
 
-4. This subtree can be omitted. In this case, the name of NetCDF variable will be the same as the name of the descriptor and have the same type and no attributes.
+4. This subtree can be omitted.
+   In this case, the name of NetCDF variable will be the same as the name of the descriptor and have the same type and no attributes.
 
 |key           |value                            |
 |:-------------|:--------------------------------|
@@ -213,8 +220,12 @@ plugins:
 |deflate       |Compression level (0-9) of the variable (defalut=0)           |*optional*  |
 |chunking      |Chunk size of the variable for chunked storage                |*optional*  |
 
-`deflate` allows you to set the compression level of a variable. It uses the native netCDF compression. Using `deflate: 0` means no compression and it is the default setting.
-When compression is enabled, you can also set the variable's chunk size by `chunking`. If you do not specify the `chunking`, an automatic chunking will be used. The `chunking` must have the same dimension as the variable.
+`deflate` allows you to set the compression level of a variable.
+It uses the native netCDF compression.
+Using `deflate: 0` means no compression and it is the default setting.
+When compression is enabled, you can also set the variable's chunk size by `chunking`.
+If you do not specify the `chunking`, an automatic chunking will be used.
+The `chunking` must have the same dimension as the variable.
 
 #### attribute subtree {#decl_netcdf_attr}
 
@@ -227,7 +238,8 @@ When compression is enabled, you can also set the variable's chunk size by `chun
 
 The `write` subtree can have 2 definitions:
 
-1. Just a name of descriptor to write or the list of descriptors names to write to file. In this case the name of NetCDF variable will be the same as the name of the descriptor and have the same type and no attributes.
+1. Just a name of descriptor to write or the list of descriptors names to write to file.
+   In this case the name of NetCDF variable will be the same as the name of the descriptor and have the same type and no attributes.
 
   Configuration examples:
   ```yaml
@@ -297,7 +309,8 @@ The `write` subtree can have 2 definitions:
 
 #### subtree {#decl_netcdf_var_selection}
 
-Defines the part of file NetCDF variable where from read/to write the data. The hyperslab will be created from given `start` and `subsize` (`count`) lists.
+Defines the part of file NetCDF variable where from read/to write the data.
+The hyperslab will be created from given `start` and `subsize` (`count`) lists.
 
 |key                  |value                                          |            |
 |:--------------------|:----------------------------------------------|------------|
@@ -317,7 +330,8 @@ Defines the condition on which plugin will read/write specific variable.
 
 The `read` subtree can have 2 definitions:
 
-1. Just a name of descriptor to read or the list of descriptors names to read to file. In this case the name of NetCDF variable must be the same as the name of the descriptor and have the same type and no attributes will be read.
+1. Just a name of descriptor to read or the list of descriptors names to read to file.
+   In this case the name of NetCDF variable must be the same as the name of the descriptor and have the same type and no attributes will be read.
 
   Configuration examples:
   ```yaml

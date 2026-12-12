@@ -4,16 +4,16 @@
 * the simulation code is annotated in a library-agnostic way,
 * libraries are used from the \ref Specification_tree_ref "specification tree".
 
-This approach works well for a number of concerns including: parameters reading, data initialization, post-processing, result storage to disk,
-visualization, fault tolerance, logging, code-coupling, ensemble runs, agentic workflows, etc.
+This approach works well for a number of concerns including:
+parameters reading, data initialization, post-processing, result storage to disk, visualization, fault tolerance, logging, code-coupling, ensemble runs, agentic workflows, etc.
 
 ## User documentation
 
 Instrument your application with %PDI.
 
-1. \subpage Concepts               "PDI core concepts"
-2. \subpage Installation           "Installing PDI"
-3. \subpage PDI_usage              "Using PDI"
+1. \subpage Concepts "PDI core concepts"
+2. \subpage Installation "Installing PDI"
+3. \subpage PDI_usage "Using PDI"
 4. [annotation API reference](topics.html)
 5. \subpage Specification_tree_ref "Specification tree reference"
 
@@ -28,7 +28,7 @@ Once your application is instrumented with %PDI, \ref Plugins "use dedicated plu
 Discover %PDI and its plugins by looking at the example and going over the tutorial.
 
 1. \subpage PDI_example "PDI example"
-2. \subpage Hands_on    "Tutorial"
+2. \subpage Hands_on "Tutorial"
 
 ## Developer documentation
 
@@ -40,6 +40,5 @@ If that's not enough, go beyond and create your own plugin.
 
 ## Get support
 
-If you have any problem with installation, running or understanding %PDI, please contact us on our
-[Slack channel ![Slack](slack.png) https://join.slack.pdi.dev](https://join.slack.pdi.dev).
+If you have any problem with installation, running or understanding %PDI, please contact us on our [Slack channel ![Slack](slack.png) https://join.slack.pdi.dev](https://join.slack.pdi.dev).
 We will be happy to help ( ဖ‿ဖ)人(စ‿စ )
